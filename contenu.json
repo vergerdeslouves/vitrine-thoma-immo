@@ -1,0 +1,42 @@
+{
+  "ville": "Bartenheim",
+  "latitude": 47.633,
+  "longitude": 7.476,
+  "horaires": { "debut": "08:00", "fin": "20:00" },
+  "telephone": "06 76 95 43 26",
+  "site": "thoma-immo.fr",
+  "duree_carte_secondes": 12,
+
+  "videos": [
+    "media/THOMA_IMMO_vente_Schlierbach_2624_muet.mp4",
+    "media/THOMA_IMMO_vente_Saint-Louis_2594_muet.mp4",
+    "media/THOMA_IMMO_avis_clients_gestion_muet.mp4",
+    "media/THOMA_IMMO_taxe_logement_vide_30s_v2.mp4",
+    "media/THOMA_IMMO_Noel_2026_muet.mp4"
+  ],
+
+  "cartes": [
+    { "type": "ephemeride" },
+    { "type": "message", "fond": "sombre",
+      "surtitre": "Vous vendez ?",
+      "titre": "Estimation offerte",
+      "texte": "Un avis de valeur précis et argumenté, gratuit et sans engagement." },
+    { "type": "meteo" },
+    { "type": "message", "fond": "rouge",
+      "surtitre": "Gestion locative",
+      "titre": "Vous ne faites rien,\non s'occupe de tout.",
+      "texte": "Loyers, quittances, entretien, régularisations : on gère tout pour vous.",
+      "qr": "media/qr-gestion.png", "qr_legende": "Demander une étude gratuite" },
+    { "type": "ephemeride" },
+    { "type": "message", "fond": "creme",
+      "surtitre": "Toutes nos annonces",
+      "titre": "Ventes et locations\nen ligne 24 h/24",
+      "texte": "Retrouvez tous nos biens et nos visites vidéo sur notre site.",
+      "qr": "media/qr-site.png", "qr_legende": "thoma-immo.fr" },
+    { "type": "meteo" },
+    { "type": "message", "fond": "sombre",
+      "surtitre": "Propriétaires bailleurs",
+      "titre": "Votre logement est vide ?",
+      "texte": "On trouve le bon locataire et on s'occupe de tout, du bail aux loyers." }
+  ]
+}

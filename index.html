@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THOMA IMMO – Vitrine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+  :root{--sombre:#1D1D1D;--creme:#F4F0E6;--jaune:#F9BF45;--rouge:#BA1C1D;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+  body{font-family:Montserrat,Arial,sans-serif;color:var(--sombre)}
+  /* Scène fixe 1920x1080, mise à l'échelle de l'écran */
+  #scene{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:var(--creme);overflow:hidden}
+
+  /* Colonne vidéo */
+  #colvideo{position:absolute;left:0;top:0;width:608px;height:1080px;background:var(--sombre);overflow:hidden}
+  #colvideo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+  #colvideo video.on{opacity:1}
+
+  /* Panneau droit */
+  #panneau{position:absolute;left:608px;top:0;width:1312px;height:1080px}
+  #entete{position:absolute;left:0;top:0;width:100%;height:170px;display:flex;align-items:center;justify-content:space-between;padding:0 56px 0 40px;border-bottom:3px solid rgba(29,29,29,.08)}
+  #entete img{height:120px}
+  #horloge{display:flex;align-items:center;gap:34px}
+  #minimeteo{display:flex;align-items:center;gap:12px;font-size:46px;font-weight:700}
+  #minimeteo svg{width:64px;height:64px}
+  #heure{font-size:92px;font-weight:800;letter-spacing:-2px;line-height:1}
+  #date{font-size:24px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--rouge);text-align:right;margin-top:6px}
+
+  #cartes{position:absolute;left:0;top:170px;width:100%;height:790px}
+  .carte{position:absolute;inset:36px 48px 36px 48px;border-radius:28px;opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease;overflow:hidden}
+  .carte.on{opacity:1;transform:none}
+  .carte.out{opacity:0;transform:translateY(-40px)}
+
+  #pied{position:absolute;left:0;bottom:0;width:100%;height:120px;background:var(--rouge);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:0 44px}
+  #pied .slogan{font-family:'Playfair Display',serif;font-style:italic;font-size:31px;white-space:nowrap}
+  #pied .contact{font-size:34px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+  #pied .contact span{color:var(--jaune);margin:0 14px}
+
+  /* Carte message */
+  .msg{display:flex;align-items:center;padding:70px 80px;gap:60px}
+  .msg.sombre{background:var(--sombre);color:#fff}
+  .msg.rouge{background:var(--rouge);color:#fff}
+  .msg.creme{background:#fff;color:var(--sombre);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+  .msg .txt{flex:1}
+  .msg .sur{font-size:34px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--jaune);margin-bottom:28px}
+  .msg.creme .sur{color:var(--rouge)}
+  .msg h2{font-size:92px;font-weight:900;line-height:1.02;letter-spacing:-2px;white-space:pre-line}
+  .msg p{font-size:38px;font-weight:500;line-height:1.35;margin-top:34px;opacity:.92;max-width:900px}
+  .msg.avecqr h2{font-size:80px}
+  .msg .qr{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .msg .qr img{width:300px;height:300px;background:#fff;border-radius:18px;padding:10px}
+  .msg .qr div{font-size:26px;font-weight:700;text-align:center;max-width:320px}
+
+  /* Carte éphéméride */
+  .eph{display:flex;align-items:center;gap:80px;padding:60px 80px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+  .feuille{width:400px;flex:none;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18);background:#fff;text-align:center}
+  .feuille .mois{background:var(--rouge);color:#fff;font-size:44px;font-weight:800;text-transform:uppercase;letter-spacing:4px;padding:22px 0}
+  .feuille .num{font-size:240px;font-weight:900;line-height:1;padding:24px 0 0;letter-spacing:-8px}
+  .feuille .jour{font-size:40px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--rouge);padding:4px 0 34px}
+  .eph .infos{flex:1}
+  .eph .fete{font-size:34px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--rouge)}
+  .eph .nom{font-family:'Playfair Display',serif;font-style:italic;font-size:96px;line-height:1.05;margin:10px 0 40px}
+  .eph .soleil{display:flex;gap:56px;font-size:40px;font-weight:700}
+  .eph .soleil div{display:flex;align-items:center;gap:14px}
+  .eph .soleil svg{width:58px;height:58px}
+  .eph .duree{font-size:32px;font-weight:600;margin-top:28px;color:#555}
+
+  /* Carte météo */
+  .met{background:var(--sombre);color:#fff;padding:56px 70px;display:flex;flex-direction:column}
+  .met .haut{display:flex;align-items:center;gap:50px}
+  .met .haut svg{width:220px;height:220px}
+  .met .temp{font-size:170px;font-weight:900;line-height:1;letter-spacing:-6px}
+  .met .lib{font-size:44px;font-weight:700}
+  .met .lieu{font-size:30px;font-weight:700;text-transform:uppercase;letter-spacing:4px;color:var(--jaune);margin-bottom:8px}
+  .met .jours{display:flex;gap:28px;margin-top:auto}
+  .met .j{flex:1;background:rgba(255,255,255,.07);border-radius:20px;padding:22px 10px;text-align:center}
+  .met .j .n{font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--jaune)}
+  .met .j svg{width:96px;height:96px;margin:8px 0}
+  .met .j .mm{font-size:36px;font-weight:700}
+  .met .j .mm span{opacity:.6;margin-left:12px}
+
+  #veille{position:absolute;inset:0;background:#000;display:none;z-index:10}
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="colvideo"></div>
+  <div id="panneau">
+    <div id="entete">
+      <img src="media/logo.png" alt="THOMA IMMO">
+      <div id="horloge">
+        <div id="minimeteo"></div>
+        <div><div id="heure">--:--</div><div id="date"></div></div>
+      </div>
+    </div>
+    <div id="cartes"></div>
+    <div id="pied">
+      <div class="slogan">Vous ne faites rien, on s'occupe de tout.</div>
+      <div class="contact" id="contact"></div>
+    </div>
+  </div>
+  <div id="veille"></div>
+</div>
+<script src="saints.js"></script>
+<script>
+(function(){
+  "use strict";
+  var CFG = null, CFG_TXT = "", METEO = null, rechargerApresVideo = false;
+  var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  var MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  var $ = function(id){ return document.getElementById(id); };
+  var pad = function(n){ return (n<10?"0":"")+n; };
+  var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
+
+  /* ---------- Mise à l'échelle ---------- */
+  function echelle(){
+    var s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    $("scene").style.transform = "translate(-50%,-50%) scale("+s+")";
+  }
+  window.addEventListener("resize", echelle); echelle();
+
+  /* ---------- Icônes météo (SVG) ---------- */
+  var SOLEIL = '<circle cx="50" cy="50" r="18" fill="#F9BF45"/><g stroke="#F9BF45" stroke-width="6" stroke-linecap="round"><line x1="50" y1="12" x2="50" y2="22"/><line x1="50" y1="78" x2="50" y2="88"/><line x1="12" y1="50" x2="22" y2="50"/><line x1="78" y1="50" x2="88" y2="50"/><line x1="23" y1="23" x2="30" y2="30"/><line x1="70" y1="70" x2="77" y2="77"/><line x1="23" y1="77" x2="30" y2="70"/><line x1="70" y1="30" x2="77" y2="23"/></g>';
+  var LUNE = '<path d="M62 18a32 32 0 1 0 22 50A26 26 0 0 1 62 18z" fill="#F4F0E6"/>';
+  var NUAGE = function(c,dx,dy){ dx=dx||0; dy=dy||0; return '<path transform="translate('+dx+','+dy+')" d="M30 78h42a16 16 0 0 0 0-32 22 22 0 0 0-42-4 18 18 0 0 0 0 36z" fill="'+c+'"/>'; };
+  function icone(code, jour){
+    var c = code, s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">', astre = jour===0 ? LUNE : SOLEIL;
+    if (c===0) s += astre;
+    else if (c<=2) s += '<g transform="translate(-14,-14) scale(.9)">'+astre+'</g>' + NUAGE("#CFCAC0",6,4);
+    else if (c===3) s += NUAGE("#9A958C",-8,-12) + NUAGE("#CFCAC0",6,4);
+    else if (c===45||c===48) s += NUAGE("#CFCAC0",0,-10)+'<g stroke="#CFCAC0" stroke-width="6" stroke-linecap="round"><line x1="18" y1="82" x2="82" y2="82"/><line x1="26" y1="93" x2="74" y2="93"/></g>';
+    else if ((c>=71&&c<=77)||c===85||c===86) s += NUAGE("#CFCAC0",0,-14)+'<g fill="#fff"><circle cx="34" cy="84" r="5"/><circle cx="52" cy="92" r="5"/><circle cx="70" cy="84" r="5"/></g>';
+    else if (c>=95) s += NUAGE("#9A958C",0,-14)+'<path d="M54 66l-14 20h12l-6 14 18-24H52l6-10z" fill="#F9BF45"/>';
+    else s += NUAGE("#CFCAC0",0,-14)+'<g stroke="#6FA8DC" stroke-width="6" stroke-linecap="round"><line x1="34" y1="80" x2="30" y2="92"/><line x1="52" y1="80" x2="48" y2="92"/><line x1="70" y1="80" x2="66" y2="92"/></g>';
+    return s + '</svg>';
+  }
+  function libelle(c){
+    if (c===0) return "Ciel dégagé"; if (c<=2) return "Éclaircies"; if (c===3) return "Couvert";
+    if (c===45||c===48) return "Brouillard"; if (c>=51&&c<=57) return "Bruine";
+    if ((c>=61&&c<=67)||(c>=80&&c<=82)) return "Pluie"; if ((c>=71&&c<=77)||c===85||c===86) return "Neige";
+    if (c>=95) return "Orage"; return "";
+  }
+  var ICO_LEVER = '<svg viewBox="0 0 100 100"><path d="M18 70a32 32 0 0 1 64 0z" fill="#F9BF45"/><line x1="8" y1="78" x2="92" y2="78" stroke="#1D1D1D" stroke-width="6" stroke-linecap="round"/><path d="M50 8v22M40 20l10-12 10 12" stroke="#BA1C1D" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICO_COUCHER = '<svg viewBox="0 0 100 100"><path d="M18 70a32 32 0 0 1 64 0z" fill="#F9BF45"/><line x1="8" y1="78" x2="92" y2="78" stroke="#1D1D1D" stroke-width="6" stroke-linecap="round"/><path d="M50 30V8M40 18l10 12 10-12" stroke="#BA1C1D" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ---------- Horloge + veille hors horaires ---------- */
+  function minutes(hhmm){ var p=String(hhmm||"0:0").split(":"); return (+p[0])*60+(+p[1]||0); }
+  function horloge(){
+    var d = new Date();
+    $("heure").textContent = pad(d.getHours())+":"+pad(d.getMinutes());
+    $("date").textContent = JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()];
+    if (CFG && CFG.horaires){
+      var m = d.getHours()*60+d.getMinutes();
+      var ouvert = m>=minutes(CFG.horaires.debut) && m<minutes(CFG.horaires.fin);
+      var etaitVeille = $("veille").style.display==="block";
+      $("veille").style.display = ouvert ? "none" : "block";
+      document.querySelectorAll("#colvideo video").forEach(function(v){ if(!ouvert) v.pause(); });
+      if (ouvert && etaitVeille) location.reload(); // redémarre proprement le matin
+    }
+  }
+
+  /* ---------- Météo (Open-Meteo, sans clé) ---------- */
+  function chargerMeteo(){
+    if (!CFG) return;
+    var url = "https://api.open-meteo.com/v1/forecast?latitude="+CFG.latitude+"&longitude="+CFG.longitude+
+      "&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration"+
+      "&timezone=Europe%2FParis&past_days=1&forecast_days=5";
+    fetch(url).then(function(r){return r.json();}).then(function(j){ METEO=j; miniMeteo(); }).catch(function(){});
+  }
+  function miniMeteo(){
+    if (!METEO || !METEO.current) { $("minimeteo").innerHTML=""; return; }
+    $("minimeteo").innerHTML = icone(METEO.current.weather_code, METEO.current.is_day) + Math.round(METEO.current.temperature_2m)+"°";
+  }
+
+  /* ---------- Cartes ---------- */
+  function carteMessage(c){
+    var h = '<div class="carte msg '+esc(c.fond||"sombre")+(c.qr?' avecqr':'')+'"><div class="txt">';
+    if (c.surtitre) h += '<div class="sur">'+esc(c.surtitre)+'</div>';
+    h += '<h2>'+esc(c.titre)+'</h2>';
+    if (c.texte) h += '<p>'+esc(c.texte)+'</p>';
+    h += '</div>';
+    if (c.qr) h += '<div class="qr"><img src="'+esc(c.qr)+'" alt=""><div>'+esc(c.qr_legende||"")+'</div></div>';
+    return h + '</div>';
+  }
+  function carteEphemeride(){
+    var d = new Date(), s = (window.SAINTS[d.getMonth()]||[])[d.getDate()-1] || "";
+    var fete = s.charAt(0)==="!", nom = fete ? s.slice(1) : s;
+    var h = '<div class="carte eph"><div class="feuille"><div class="mois">'+MOIS[d.getMonth()]+'</div><div class="num">'+d.getDate()+
+            '</div><div class="jour">'+JOURS[d.getDay()]+'</div></div><div class="infos">';
+    h += fete ? '<div class="fete">Aujourd\'hui</div><div class="nom">'+esc(nom)+'</div>'
+              : '<div class="fete">Bonne fête aux</div><div class="nom">'+esc(nom)+'</div>';
+    if (METEO && METEO.daily){
+      var D = METEO.daily, i = 1; // index 0 = hier (past_days=1)
+      var hm = function(t){ return String(t).slice(11,16).replace(":","h"); };
+      h += '<div class="soleil"><div>'+ICO_LEVER+hm(D.sunrise[i])+'</div><div>'+ICO_COUCHER+hm(D.sunset[i])+'</div></div>';
+      var ecart = Math.round((D.daylight_duration[i]-D.daylight_duration[0])/60);
+      if (ecart>0) h += '<div class="duree">Les jours rallongent : +'+ecart+' min aujourd\'hui</div>';
+      else if (ecart<0) h += '<div class="duree">Les jours raccourcissent : '+ecart+' min aujourd\'hui</div>';
+    }
+    return h + '</div></div>';
+  }
+  function carteMeteo(){
+    if (!METEO || !METEO.current || !METEO.daily) return null;
+    var D = METEO.daily, C = METEO.current;
+    var h = '<div class="carte met"><div class="haut">'+icone(C.weather_code, C.is_day)+
+      '<div><div class="lieu">Météo à '+esc(CFG.ville)+'</div><div class="temp">'+Math.round(C.temperature_2m)+'°</div><div class="lib">'+libelle(C.weather_code)+'</div></div></div><div class="jours">';
+    for (var i=1;i<D.time.length && i<=5;i++){
+      var dj = new Date(D.time[i]+"T12:00:00");
+      var n = i===1 ? "Aujourd'hui" : JOURS[dj.getDay()].slice(0,3)+". "+dj.getDate();
+      h += '<div class="j"><div class="n">'+n+'</div>'+icone(D.weather_code[i],1)+'<div class="mm">'+Math.round(D.temperature_2m_max[i])+'°<span>'+Math.round(D.temperature_2m_min[i])+'°</span></div></div>';
+    }
+    return h + '</div></div>';
+  }
+  var iCarte = -1;
+  function carteSuivante(){
+    var L = (CFG && CFG.cartes) || [], html = null, essais = 0;
+    while (html===null && essais < L.length){
+      iCarte = (iCarte+1) % L.length; essais++;
+      var c = L[iCarte];
+      html = c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
+    }
+    if (html===null) return;
+    var zone = $("cartes"), anc = zone.querySelector(".carte.on");
+    var tmp = document.createElement("div"); tmp.innerHTML = html; var nv = tmp.firstChild;
+    zone.appendChild(nv);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ nv.classList.add("on"); }); });
+    if (anc){ anc.classList.remove("on"); anc.classList.add("out"); setTimeout(function(){ anc.remove(); }, 1000); }
+  }
+
+  /* ---------- Vidéos ---------- */
+  var iVideo = -1;
+  function videoSuivante(){
+    if (rechargerApresVideo) { location.reload(); return; }
+    var L = (CFG && CFG.videos) || []; if (!L.length) return;
+    iVideo = (iVideo+1) % L.length;
+    var col = $("colvideo"), anc = col.querySelector("video.on");
+    var v = document.createElement("video");
+    v.muted = true; v.setAttribute("muted",""); v.setAttribute("playsinline",""); v.autoplay = true; v.preload = "auto";
+    v.src = L[iVideo];
+    var lance = false;
+    v.addEventListener("playing", function(){ if (lance) return; lance = true; v.classList.add("on"); if (anc){ anc.classList.remove("on"); setTimeout(function(){ anc.remove(); }, 900); } });
+    v.addEventListener("ended", videoSuivante);
+    v.addEventListener("error", function(){ v.remove(); setTimeout(videoSuivante, 500); });
+    col.appendChild(v);
+    var p = v.play(); if (p && p.catch) p.catch(function(){});
+  }
+
+  /* ---------- Contenu (relu toutes les 5 min) ---------- */
+  function chargerContenu(premier){
+    return fetch("contenu.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.text(); }).then(function(t){
+      if (premier){ CFG_TXT = t; CFG = JSON.parse(t); return; }
+      if (t !== CFG_TXT){ try { JSON.parse(t); rechargerApresVideo = true; } catch(e){} }
+    });
+  }
+
+  chargerContenu(true).then(function(){
+    $("contact").innerHTML = esc(CFG.telephone)+'<span>•</span>'+esc(CFG.site);
+    horloge(); setInterval(horloge, 10000);
+    chargerMeteo(); setInterval(chargerMeteo, 30*60*1000);
+    carteSuivante(); setInterval(carteSuivante, (CFG.duree_carte_secondes||12)*1000);
+    videoSuivante();
+    setInterval(function(){ chargerContenu(false); }, 5*60*1000);
+  }).catch(function(e){ document.body.style.background="#300"; console.log(e); });
+})();
+</script>
+</body>
+</html>
