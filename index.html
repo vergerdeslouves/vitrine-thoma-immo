@@ -109,6 +109,25 @@
   @keyframes neige{0%{transform:translate(0,-10px);opacity:0}20%{opacity:1}100%{transform:translate(6px,24px);opacity:0}}
   @keyframes flash{0%,82%,100%{opacity:.15}86%,92%{opacity:1}89%{opacity:.4}}
 
+  /* Carte bien */
+  .bien{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column}
+  .bien .photo{position:relative;height:430px;background:#ddd center/cover no-repeat;overflow:hidden}
+  .bien .photo .img{position:absolute;inset:0;background:inherit;background-size:cover;background-position:center;animation:zoom 14s ease-out forwards}
+  @keyframes zoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+  .bien .badge{position:absolute;left:24px;top:24px;background:var(--rouge);color:#fff;font-size:26px;font-weight:800;letter-spacing:3px;text-transform:uppercase;padding:10px 20px;border-radius:12px}
+  .bien.loc .badge{background:var(--jaune);color:var(--sombre)}
+  .bien .statut{position:absolute;right:24px;top:24px;background:var(--sombre);color:var(--jaune);font-size:26px;font-weight:800;padding:10px 20px;border-radius:12px}
+  .bien .ville{position:absolute;left:0;right:0;bottom:0;padding:60px 28px 20px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:44px;font-weight:900}
+  .bien .bas{flex:1;display:flex;gap:28px;padding:24px 28px 26px}
+  .bien .txt{flex:1;display:flex;flex-direction:column}
+  .bien h3{font-size:30px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .bien .prix{font-size:60px;font-weight:900;color:var(--rouge);letter-spacing:-1px;margin-top:auto}
+  .bien .prix small{font-size:24px;font-weight:700;color:#666;margin-left:10px;letter-spacing:0}
+  .bien .carac{font-size:28px;font-weight:600;color:#444;margin-top:6px}
+  .bien .cote{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;width:200px}
+  .bien .cote .qr{width:170px;height:170px}
+  .bien .cote .dpe{width:200px;height:auto}
+  .bien .cote div{font-size:18px;font-weight:700;color:#666;text-align:center}
   #veille{position:absolute;inset:0;background:#000;display:none;z-index:10}
 </style>
 </head>
@@ -134,7 +153,7 @@
 <script>
 (function(){
   "use strict";
-  var CFG = null, CFG_TXT = "", METEO = null, rechargerApresVideo = false;
+  var CFG = null, CFG_TXT = "", METEO = null, BIENS = null, rechargerApresVideo = false, iBien = {vente:-1, location:-1};
   var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
   var MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   var $ = function(id){ return document.getElementById(id); };
@@ -283,13 +302,30 @@
     }
     return h + '</div></div>';
   }
+  var nf = function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); };
+  function carteBien(rub){
+    var L = BIENS && BIENS[rub]; if (!L || !L.length) return null;
+    iBien[rub] = (iBien[rub]+1) % L.length;
+    var b = L[iBien[rub]], loc = rub==="location";
+    var carac = [];
+    if (b.pieces) carac.push(b.pieces+(b.pieces=="1"?" pièce":" pièces"));
+    if (b.surface) carac.push(String(b.surface).replace(".",",")+" m²");
+    if (b.chambres) carac.push(b.chambres+(b.chambres=="1"?" chambre":" chambres"));
+    var prix = loc ? nf(b.prix)+' €<small>CC / mois</small>' : nf(b.prix)+' €<small>honoraires inclus</small>';
+    var h = '<div class="carte bien'+(loc?' loc':'')+'"><div class="photo"><div class="img" style="background-image:url(\''+esc(b.photo)+'\')"></div>'+
+      '<div class="badge">'+(loc?'À louer':'À vendre')+'</div>'+(b.statut?'<div class="statut">'+esc(b.statut)+'</div>':'')+
+      '<div class="ville">'+esc(b.ville)+'</div></div><div class="bas"><div class="txt"><h3>'+esc(b.titre)+'</h3>'+
+      '<div class="prix">'+prix+'</div><div class="carac">'+esc(carac.join(" · "))+'</div></div>'+
+      '<div class="cote"><img class="dpe" src="'+esc(b.dpe_img)+'" alt="DPE" onerror="this.style.display=\'none\'"><img class="qr" src="'+esc(b.qr)+'" alt=""><div>Voir l\'annonce</div></div></div></div>';
+    return h;
+  }
   var iCarte = -1;
   function carteSuivante(){
     var L = (CFG && CFG.cartes) || [], html = null, essais = 0;
     while (html===null && essais < L.length){
       iCarte = (iCarte+1) % L.length; essais++;
       var c = L[iCarte];
-      html = c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
+      html = c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
     }
     if (html===null) return;
     var zone = $("cartes"), anc = zone.querySelector(".carte.on");
@@ -323,6 +359,10 @@
     if (v && v.readyState >= 2){ try { cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height); } catch(e){} }
   }
 
+  function chargerBiens(){
+    return fetch("biens.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ BIENS = j; }).catch(function(){});
+  }
+
   /* ---------- Contenu (relu toutes les 5 min) ---------- */
   function chargerContenu(premier){
     return fetch("contenu.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.text(); }).then(function(t){
@@ -331,13 +371,13 @@
     });
   }
 
-  chargerContenu(true).then(function(){
+  Promise.all([chargerContenu(true), chargerBiens()]).then(function(){
     $("contact").innerHTML = esc(CFG.telephone)+'<span>•</span>'+esc(CFG.site);
     horloge(); setInterval(horloge, 10000);
     chargerMeteo(); setInterval(chargerMeteo, 30*60*1000);
     carteSuivante(); setInterval(carteSuivante, (CFG.duree_carte_secondes||12)*1000);
     videoSuivante(); setInterval(ambiance, 250);
-    setInterval(function(){ chargerContenu(false); }, 5*60*1000);
+    setInterval(function(){ chargerContenu(false); chargerBiens(); }, 5*60*1000);
   }).catch(function(e){ document.body.style.background="#300"; console.log(e); });
 })();
 </script>

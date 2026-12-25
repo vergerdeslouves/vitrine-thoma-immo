@@ -1,0 +1,23 @@
+name: Mise à jour des biens
+on:
+  schedule:
+    - cron: "17 5,9,13,17 * * *"   # 4 fois par jour (heure UTC)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install qrcode pillow
+      - run: python scripts/maj_biens.py
+      - name: Enregistrer si changement
+        run: |
+          git config user.name "vitrine-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add biens.json media/qr
+          git diff --cached --quiet || (git commit -m "Biens mis à jour depuis thoma-immo.fr" && git push)
