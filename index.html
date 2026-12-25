@@ -153,7 +153,7 @@
     var d = new Date();
     $("heure").textContent = pad(d.getHours())+":"+pad(d.getMinutes());
     $("date").textContent = JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()];
-    if (CFG && CFG.horaires){
+    if (CFG && CFG.horaires && location.search.indexOf("test")<0){
       var m = d.getHours()*60+d.getMinutes();
       var ouvert = m>=minutes(CFG.horaires.debut) && m<minutes(CFG.horaires.fin);
       var etaitVeille = $("veille").style.display==="block";
