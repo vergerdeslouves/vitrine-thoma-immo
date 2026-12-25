@@ -15,80 +15,79 @@
   /* Scène fixe 1920x1080, mise à l'échelle de l'écran */
   #scene{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:var(--creme);overflow:hidden}
 
-  /* Colonne vidéo */
-  #colvideo{position:absolute;left:0;top:0;width:608px;height:1080px;background:var(--sombre);overflow:hidden}
-  #colvideo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+  /* Colonne vidéo : moitié de l'écran, fond d'ambiance flou tiré de la vidéo */
+  #colvideo{position:absolute;left:0;top:0;width:960px;height:1080px;background:var(--sombre);overflow:hidden}
+  #ambiance{position:absolute;left:-40px;top:-40px;width:1040px;height:1160px;opacity:.75;filter:saturate(1.2)}
+  #colvideo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%);pointer-events:none}
+  #colvideo video{position:absolute;left:176px;top:0;width:608px;height:1080px;object-fit:cover;opacity:0;transition:opacity .8s;z-index:2;box-shadow:0 0 60px rgba(0,0,0,.6)}
   #colvideo video.on{opacity:1}
 
   /* Panneau droit */
-  #panneau{position:absolute;left:608px;top:0;width:1312px;height:1080px}
-  #entete{position:absolute;left:0;top:0;width:100%;height:170px;display:flex;align-items:center;justify-content:space-between;padding:0 56px 0 40px;border-bottom:3px solid rgba(29,29,29,.08)}
-  #entete img{height:120px}
-  #horloge{display:flex;align-items:center;gap:34px}
-  #minimeteo{display:flex;align-items:center;gap:12px;font-size:46px;font-weight:700}
-  #minimeteo svg{width:64px;height:64px}
-  #heure{font-size:92px;font-weight:800;letter-spacing:-2px;line-height:1}
-  #date{font-size:24px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--rouge);text-align:right;margin-top:6px}
+  #panneau{position:absolute;left:960px;top:0;width:960px;height:1080px}
+  #entete{position:absolute;left:0;top:0;width:100%;height:150px;display:flex;align-items:center;justify-content:space-between;padding:0 40px 0 28px;border-bottom:3px solid rgba(29,29,29,.08)}
+  #entete img{height:100px}
+  #horloge{display:flex;align-items:center;gap:24px}
+  #minimeteo{display:flex;align-items:center;gap:8px;font-size:38px;font-weight:700}
+  #minimeteo svg{width:54px;height:54px}
+  #heure{font-size:76px;font-weight:800;letter-spacing:-2px;line-height:1}
+  #date{font-size:19px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--rouge);text-align:right;margin-top:6px}
 
-  #cartes{position:absolute;left:0;top:170px;width:100%;height:790px}
-  .carte{position:absolute;inset:36px 48px 36px 48px;border-radius:28px;opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease;overflow:hidden}
+  #cartes{position:absolute;left:0;top:150px;width:100%;height:830px}
+  .carte{position:absolute;inset:30px 36px 30px 36px;border-radius:24px;opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease;overflow:hidden}
   .carte.on{opacity:1;transform:none}
   .carte.out{opacity:0;transform:translateY(-40px)}
 
-  #pied{position:absolute;left:0;bottom:0;width:100%;height:120px;background:var(--rouge);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:0 44px}
-  #pied .slogan{font-family:'Playfair Display',serif;font-style:italic;font-size:31px;white-space:nowrap}
-  #pied .contact{font-size:34px;font-weight:800;letter-spacing:1px;white-space:nowrap}
-  #pied .contact span{color:var(--jaune);margin:0 14px}
+  #pied{position:absolute;left:0;bottom:0;width:100%;height:100px;background:var(--rouge);color:#fff;display:flex;align-items:center;justify-content:center;padding:0 30px}
+  #pied .contact{font-size:44px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+  #pied .contact span{color:var(--jaune);margin:0 18px}
 
   /* Carte message */
-  .msg{display:flex;align-items:center;padding:70px 80px;gap:60px}
+  .msg{display:flex;flex-direction:column;justify-content:center;padding:56px 60px;gap:40px}
   .msg.sombre{background:var(--sombre);color:#fff}
   .msg.rouge{background:var(--rouge);color:#fff}
   .msg.creme{background:#fff;color:var(--sombre);box-shadow:0 10px 40px rgba(0,0,0,.08)}
-  .msg .txt{flex:1}
-  .msg .sur{font-size:34px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--jaune);margin-bottom:28px}
+  .msg .sur{font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--jaune);margin-bottom:22px}
   .msg.creme .sur{color:var(--rouge)}
-  .msg h2{font-size:92px;font-weight:900;line-height:1.02;letter-spacing:-2px;white-space:pre-line}
-  .msg p{font-size:38px;font-weight:500;line-height:1.35;margin-top:34px;opacity:.92;max-width:900px}
-  .msg.avecqr h2{font-size:80px}
-  .msg .qr{display:flex;flex-direction:column;align-items:center;gap:16px}
-  .msg .qr img{width:300px;height:300px;background:#fff;border-radius:18px;padding:10px}
-  .msg .qr div{font-size:26px;font-weight:700;text-align:center;max-width:320px}
+  .msg h2{font-size:76px;font-weight:900;line-height:1.03;letter-spacing:-2px;white-space:pre-line}
+  .msg.avecqr h2{font-size:64px}
+  .msg p{font-size:32px;font-weight:500;line-height:1.35;margin-top:26px;opacity:.92}
+  .msg .qr{display:flex;align-items:center;gap:26px}
+  .msg .qr img{width:190px;height:190px;background:#fff;border-radius:16px;padding:8px}
+  .msg .qr div{font-size:28px;font-weight:700}
 
   /* Carte éphéméride */
-  .eph{display:flex;align-items:center;gap:80px;padding:60px 80px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08)}
-  .feuille{width:400px;flex:none;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18);background:#fff;text-align:center}
-  .feuille .mois{background:var(--rouge);color:#fff;font-size:44px;font-weight:800;text-transform:uppercase;letter-spacing:4px;padding:22px 0}
-  .feuille .num{font-size:240px;font-weight:900;line-height:1;padding:24px 0 0;letter-spacing:-8px}
-  .feuille .jour{font-size:40px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--rouge);padding:4px 0 34px}
-  .eph .infos{flex:1}
-  .eph .fete{font-size:34px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--rouge)}
-  .eph .nom{font-family:'Playfair Display',serif;font-style:italic;font-size:96px;line-height:1.05;margin:10px 0 40px}
-  .eph .soleil{display:flex;gap:56px;font-size:40px;font-weight:700}
-  .eph .soleil div{display:flex;align-items:center;gap:14px}
-  .eph .soleil svg{width:58px;height:58px}
-  .eph .duree{font-size:32px;font-weight:600;margin-top:28px;color:#555}
+  .eph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:40px 50px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);text-align:center}
+  .feuille{width:330px;flex:none;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18);background:#fff}
+  .feuille .mois{background:var(--rouge);color:#fff;font-size:36px;font-weight:800;text-transform:uppercase;letter-spacing:4px;padding:16px 0}
+  .feuille .num{font-size:180px;font-weight:900;line-height:1;padding:18px 0 0;letter-spacing:-6px}
+  .feuille .jour{font-size:32px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--rouge);padding:4px 0 24px}
+  .eph .fete{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--rouge)}
+  .eph .nom{font-family:'Playfair Display',serif;font-style:italic;font-size:80px;line-height:1.05;margin:6px 0 24px}
+  .eph .soleil{display:flex;justify-content:center;gap:50px;font-size:36px;font-weight:700}
+  .eph .soleil div{display:flex;align-items:center;gap:12px}
+  .eph .soleil svg{width:52px;height:52px}
+  .eph .duree{font-size:26px;font-weight:600;margin-top:18px;color:#555}
 
   /* Carte météo */
-  .met{background:var(--sombre);color:#fff;padding:56px 70px;display:flex;flex-direction:column}
-  .met .haut{display:flex;align-items:center;gap:50px}
-  .met .haut svg{width:220px;height:220px}
-  .met .temp{font-size:170px;font-weight:900;line-height:1;letter-spacing:-6px}
-  .met .lib{font-size:44px;font-weight:700}
-  .met .lieu{font-size:30px;font-weight:700;text-transform:uppercase;letter-spacing:4px;color:var(--jaune);margin-bottom:8px}
-  .met .jours{display:flex;gap:28px;margin-top:auto}
-  .met .j{flex:1;background:rgba(255,255,255,.07);border-radius:20px;padding:22px 10px;text-align:center}
-  .met .j .n{font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--jaune)}
-  .met .j svg{width:96px;height:96px;margin:8px 0}
-  .met .j .mm{font-size:36px;font-weight:700}
-  .met .j .mm span{opacity:.6;margin-left:12px}
+  .met{background:var(--sombre);color:#fff;padding:50px 50px;display:flex;flex-direction:column}
+  .met .haut{display:flex;align-items:center;gap:40px}
+  .met .haut svg{width:200px;height:200px}
+  .met .temp{font-size:150px;font-weight:900;line-height:1;letter-spacing:-6px}
+  .met .lib{font-size:40px;font-weight:700}
+  .met .lieu{font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:4px;color:var(--jaune);margin-bottom:8px}
+  .met .jours{display:flex;gap:16px;margin-top:auto}
+  .met .j{flex:1;background:rgba(255,255,255,.07);border-radius:18px;padding:20px 6px;text-align:center}
+  .met .j .n{font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--jaune)}
+  .met .j svg{width:84px;height:84px;margin:8px 0}
+  .met .j .mm{font-size:30px;font-weight:700}
+  .met .j .mm span{opacity:.6;margin-left:8px}
 
   #veille{position:absolute;inset:0;background:#000;display:none;z-index:10}
 </style>
 </head>
 <body>
 <div id="scene">
-  <div id="colvideo"></div>
+  <div id="colvideo"><canvas id="ambiance" width="24" height="42"></canvas></div>
   <div id="panneau">
     <div id="entete">
       <img src="media/logo.png" alt="THOMA IMMO">
@@ -99,7 +98,6 @@
     </div>
     <div id="cartes"></div>
     <div id="pied">
-      <div class="slogan">Vous ne faites rien, on s'occupe de tout.</div>
       <div class="contact" id="contact"></div>
     </div>
   </div>
@@ -249,6 +247,12 @@
     var p = v.play(); if (p && p.catch) p.catch(function(){});
   }
 
+  /* ---------- Fond d'ambiance : la vidéo réduite à 24x42 px puis agrandie (effet flou, très léger) ---------- */
+  function ambiance(){
+    var v = document.querySelector("#colvideo video.on"), cv = $("ambiance");
+    if (v && v.readyState >= 2){ try { cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height); } catch(e){} }
+  }
+
   /* ---------- Contenu (relu toutes les 5 min) ---------- */
   function chargerContenu(premier){
     return fetch("contenu.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.text(); }).then(function(t){
@@ -262,7 +266,7 @@
     horloge(); setInterval(horloge, 10000);
     chargerMeteo(); setInterval(chargerMeteo, 30*60*1000);
     carteSuivante(); setInterval(carteSuivante, (CFG.duree_carte_secondes||12)*1000);
-    videoSuivante();
+    videoSuivante(); setInterval(ambiance, 250);
     setInterval(function(){ chargerContenu(false); }, 5*60*1000);
   }).catch(function(e){ document.body.style.background="#300"; console.log(e); });
 })();
