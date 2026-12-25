@@ -13,11 +13,27 @@ def get(url):
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read().decode("utf-8", "replace")
 
+STATUTS = {"exclusif": "Exclusivité", "sous-offre": "Sous offre", "sous offre": "Sous offre",
+           "sous compromis": "Sous compromis", "prix en baisse": "Prix en baisse", "nouveaute": "Nouveauté",
+           "nouveauté": "Nouveauté", "coup de coeur": "Coup de cœur", "coup de cœur": "Coup de cœur"}
+# Le plus important d'abord : un seul bandeau par bien
+ORDRE = ["Sous compromis", "Sous offre", "Prix en baisse", "Nouveauté", "Exclusivité", "Coup de cœur"]
+
 def liens(rubrique):
-    vus, page = [], 1
+    """Chemins des annonces + bandeau de statut lu sur les vignettes des pages de liste."""
+    vus, statuts, page = [], {}, 1
     while page <= 10:
         s = get(f"{SITE}/{rubrique}/{page}")
-        trouves = re.findall(r'href="(/' + rubrique + r'/\d+-[^/"]+/[a-z-]+/\d+-[^"]*)"', s)
+        motif = r'href="(/' + rubrique + r'/\d+-[^/"]+/[a-z-]+/\d+-[^"]*)"'
+        for art in s.split("<article")[1:]:
+            h = re.search(motif, art)
+            if not h:
+                continue
+            noms = [STATUTS.get(t.strip().lower()) for t in re.findall(r'property-status-content">([^<]*)<', art)]
+            noms = [n for n in noms if n]
+            if noms and h.group(1) not in statuts:
+                statuts[h.group(1)] = sorted(noms, key=ORDRE.index)[0]
+        trouves = re.findall(motif, s)
         neufs = [l for l in dict.fromkeys(trouves) if l not in vus]
         if not neufs:
             break
@@ -25,12 +41,12 @@ def liens(rubrique):
         if f'href="/{rubrique}/{page+1}"' not in s:
             break
         page += 1
-    return vus
+    return vus, statuts
 
 def texte(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 
-def fiche(chemin, rubrique):
+def fiche(chemin, rubrique, statut=""):
     url = SITE + chemin
     s = get(url)
     ld = None
@@ -54,10 +70,6 @@ def fiche(chemin, rubrique):
     if photo.startswith("//"):
         photo = "https:" + photo
     ident = re.search(r"/(\d+)-[^/]*$", chemin).group(1)
-    statut = ""
-    for mot in ("Sous compromis", "Sous offre", "Vendu", "Loué"):
-        if re.search(r'class="[^"]*(badge|flag|bandeau|etiquette|sticker)[^"]*"[^>]*>\s*' + mot, s, re.I):
-            statut = mot
     return {
         "id": f"{rubrique}-{ident}",
         "url": url,
@@ -75,12 +87,33 @@ def fiche(chemin, rubrique):
         "qr": f"media/qr/{rubrique}-{ident}.png",
     }
 
+def photos_vendus(sortie):
+    """Copie dans media/vendus/ la photo des biens marqués Vendu / Loué (le site peut l'effacer)."""
+    try:
+        contenu = json.load(open(os.path.join(RACINE, "contenu.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    tous = {b["id"]: b for b in sortie["vente"] + sortie["location"] + sortie.get("retires", [])}
+    os.makedirs(os.path.join(RACINE, "media", "vendus"), exist_ok=True)
+    for v in contenu.get("vendus", []):
+        p = os.path.join(RACINE, "media", "vendus", v["id"] + ".jpg")
+        src = (tous.get(v["id"]) or {}).get("photo") or v.get("photo_origine", "")
+        if os.path.exists(p) or not src.startswith("http"):
+            continue
+        try:
+            req = urllib.request.Request(src, headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                open(p, "wb").write(r.read())
+        except Exception as e:
+            print("photo vendu", v["id"], e, file=sys.stderr)
+
 def main():
     sortie = {"maj": datetime.now(timezone.utc).isoformat(timespec="minutes"), "vente": [], "location": []}
     for rub in ("vente", "location"):
-        for chemin in liens(rub):
+        chemins, statuts = liens(rub)
+        for chemin in chemins:
             try:
-                b = fiche(chemin, rub)
+                b = fiche(chemin, rub, statuts.get(chemin, ""))
             except Exception as e:
                 print("erreur", chemin, e, file=sys.stderr)
                 continue
@@ -101,6 +134,18 @@ def main():
     chemin_json = os.path.join(RACINE, "biens.json")
     if os.path.exists(chemin_json):
         ancien = json.load(open(chemin_json, encoding="utf-8"))
+    # Biens qui viennent de quitter le site : gardés 45 jours pour la page d'admin (bouton Vendu / Loué)
+    presents = {b["id"] for b in sortie["vente"] + sortie["location"]}
+    aujourdhui = datetime.now(timezone.utc).date()
+    retires = [r for r in ancien.get("retires", []) if r["id"] not in presents
+               and (aujourdhui - datetime.fromisoformat(r["depuis"]).date()).days <= 45]
+    deja = {r["id"] for r in retires}
+    for rub in ("vente", "location"):
+        for b in ancien.get(rub, []):
+            if b["id"] not in presents and b["id"] not in deja:
+                retires.append(dict(b, rubrique=rub, depuis=aujourdhui.isoformat()))
+    sortie["retires"] = retires
+    photos_vendus(sortie)
     if {k: v for k, v in ancien.items() if k != "maj"} == {k: v for k, v in sortie.items() if k != "maj"}:
         print("Pas de changement.")
         return

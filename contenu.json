@@ -10,18 +10,72 @@
   "site": "thoma-immo.fr",
   "duree_carte_secondes": 12,
   "videos": [
-    "media/THOMA_IMMO_vente_Schlierbach_2624_muet.mp4",
-    "media/THOMA_IMMO_vente_Saint-Louis_2594_muet.mp4",
-    "media/THOMA_IMMO_gestion_locative_30s.mp4",
-    "media/THOMA_IMMO_avant-premiere_Bartenheim_v5_muet.mp4",
-    "media/THOMA_IMMO_avis_clients_gestion_muet.mp4",
-    "media/THOMA_IMMO_recrutement_agents_co.mp4",
-    "media/THOMA_IMMO_taxe_logement_vide_30s_v2.mp4",
-    "media/THOMA_IMMO_Noel_2026_muet.mp4"
+    {
+      "src": "media/THOMA_IMMO_vente_Schlierbach_2624_muet.mp4"
+    },
+    {
+      "src": "media/THOMA_IMMO_vente_Saint-Louis_2594_muet.mp4"
+    },
+    {
+      "src": "media/THOMA_IMMO_gestion_locative_30s.mp4"
+    },
+    {
+      "src": "media/THOMA_IMMO_avant-premiere_Bartenheim_v5_muet.mp4"
+    },
+    {
+      "src": "media/THOMA_IMMO_avis_clients_gestion_muet.mp4"
+    },
+    {
+      "src": "media/THOMA_IMMO_recrutement_agents_co.mp4"
+    },
+    {
+      "src": "media/THOMA_IMMO_taxe_logement_vide_30s_v2.mp4"
+    },
+    {
+      "src": "media/THOMA_IMMO_Noel_2026_muet.mp4",
+      "titre": "Vœux de Noël",
+      "au": "2027-01-06"
+    }
   ],
   "cartes": [
     {
       "type": "ephemeride"
+    },
+    {
+      "type": "message",
+      "fond": "rouge",
+      "surtitre": "Meilleurs vœux",
+      "titre": "Belle année 2027 !",
+      "texte": "Merci pour votre confiance. On reste à vos côtés pour tous vos projets immobiliers.",
+      "du": "2026-12-31",
+      "au": "2027-01-15"
+    },
+    {
+      "type": "message",
+      "fond": "creme",
+      "surtitre": "Vous vendez ?",
+      "titre": "Le printemps,\nla saison idéale",
+      "texte": "Jardins en fleurs, jours plus longs : c'est le bon moment pour mettre en vente. Estimation offerte.",
+      "du": "03-01",
+      "au": "05-31"
+    },
+    {
+      "type": "message",
+      "fond": "sombre",
+      "surtitre": "Propriétaires bailleurs",
+      "titre": "Partez l'esprit\ntranquille",
+      "texte": "Pendant vos vacances, on garde un œil sur votre bien et vos loyers.",
+      "du": "06-15",
+      "au": "08-14"
+    },
+    {
+      "type": "message",
+      "fond": "rouge",
+      "surtitre": "Propriétaires bailleurs",
+      "titre": "La rentrée,\nça se prépare",
+      "texte": "Étudiants, mutations, nouveaux postes : la demande de location repart. Confiez-nous votre logement.",
+      "du": "08-15",
+      "au": "09-30"
     },
     {
       "type": "bien_vente"
@@ -37,6 +91,9 @@
       "type": "meteo"
     },
     {
+      "type": "chiffres"
+    },
+    {
       "type": "bien_location"
     },
     {
@@ -46,6 +103,9 @@
       "type": "bien_vente"
     },
     {
+      "type": "vendu"
+    },
+    {
       "type": "message",
       "fond": "rouge",
       "surtitre": "Gestion locative",
@@ -53,6 +113,9 @@
       "texte": "Loyers, quittances, entretien, régularisations : on gère tout pour vous.",
       "qr": "media/qr-gestion.png",
       "qr_legende": "Demander une étude gratuite"
+    },
+    {
+      "type": "avis"
     },
     {
       "type": "bien_vente"
@@ -79,10 +142,16 @@
       "qr_legende": "thoma-immo.fr"
     },
     {
+      "type": "avis"
+    },
+    {
       "type": "meteo"
     },
     {
       "type": "bien_vente"
+    },
+    {
+      "type": "vendu"
     },
     {
       "type": "bien_location"
@@ -93,6 +162,52 @@
       "surtitre": "Propriétaires bailleurs",
       "titre": "Votre logement est vide ?",
       "texte": "On trouve le bon locataire et on s'occupe de tout, du bail aux loyers."
+    }
+  ],
+  "jours_vendu": 30,
+  "vendus": [],
+  "chiffres": {
+    "mois": "Novembre 2026",
+    "titre": "Les chiffres du mois",
+    "items": [
+      {
+        "valeur": "3,66 %",
+        "libelle": "Taux moyen des crédits immobiliers",
+        "detail": "Tous prêts confondus (3,48 % en octobre)"
+      },
+      {
+        "valeur": "3 254 €",
+        "libelle": "Maison à Bartenheim, prix moyen au m²",
+        "detail": "Environ +1 % sur un an"
+      },
+      {
+        "valeur": "3 167 €",
+        "libelle": "Appartement à Bartenheim, prix moyen au m²",
+        "detail": "Stable sur un an"
+      }
+    ],
+    "source": "Sources : Observatoire Crédit Logement / CSA (taux), RealAdvisor (prix au m²). Moyennes indicatives."
+  },
+  "avis": [
+    {
+      "nom": "Claudia D.",
+      "role": "Propriétaire",
+      "texte": "Je suis *très satisfaite* de vos services, j'apprécie *votre réactivité* et *le suivi des dossiers.*"
+    },
+    {
+      "nom": "Angélique S.",
+      "role": "Propriétaire",
+      "texte": "Je suis *très satisfaite* de vos services […] avec mes remerciements pour *le sérieux de la gestion* de mon bien."
+    },
+    {
+      "nom": "Hassan L.",
+      "role": "Propriétaire",
+      "texte": "Vous faites déjà assez pour moi et mon bien […] ! Alors, encore *un grand merci.*"
+    },
+    {
+      "nom": "Jordan G.",
+      "role": "Locataire",
+      "texte": "Concernant l'appartement, *tout se passe très bien* pour le moment."
     }
   ]
 }

@@ -129,6 +129,39 @@
   .bien .cote .qr{width:170px;height:170px}
   .bien .cote .dpe{width:200px;height:auto}
   .bien .cote div{font-size:18px;font-weight:700;color:#666;text-align:center}
+  /* Carte avis clients */
+  .avis{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);padding:60px 64px;display:flex;flex-direction:column;justify-content:center}
+  .avis .sur{font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--rouge)}
+  .avis .guil{font-family:'Playfair Display',serif;font-size:260px;line-height:.7;color:var(--jaune);height:120px;margin-top:30px}
+  .avis blockquote{font-family:'Playfair Display',serif;font-style:italic;font-size:58px;line-height:1.3;color:var(--sombre)}
+  .avis mark{background:linear-gradient(transparent 58%,rgba(249,191,69,.75) 58%) no-repeat;background-size:0 100%;color:inherit;transition:background-size 1.2s ease}
+  .carte.on .avis mark,.avis.on mark{background-size:100% 100%;transition-delay:.9s}
+  .avis .qui{margin-top:46px;display:flex;align-items:center;gap:20px}
+  .avis .qui .rond{width:84px;height:84px;border-radius:50%;background:var(--rouge);color:#fff;font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .avis .qui b{display:block;font-size:36px;font-weight:800}
+  .avis .qui span{font-size:26px;font-weight:600;color:#777}
+  /* Carte chiffres du mois */
+  .chif{background:var(--sombre);color:#fff;padding:44px 52px;display:flex;flex-direction:column;gap:18px}
+  .chif .sur{font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--jaune)}
+  .chif h2{font-size:58px;font-weight:900;letter-spacing:-1px;line-height:1.05;margin-top:-10px}
+  .chif .it{display:flex;align-items:center;gap:34px;background:rgba(255,255,255,.07);border-radius:22px;padding:20px 30px;opacity:0;transform:translateY(24px)}
+  .chif.on .it{animation:monte .8s ease forwards}
+  .chif .v{font-size:66px;font-weight:900;color:var(--jaune);letter-spacing:-2px;white-space:nowrap;min-width:290px}
+  .chif .l{font-size:28px;font-weight:700;line-height:1.25}
+  .chif .l small{display:block;font-size:20px;font-weight:600;opacity:.6;margin-top:6px}
+  .chif .src{font-size:18px;opacity:.55;margin-top:auto}
+  /* Carte vendu / loué */
+  .vendu{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column}
+  .vendu .photo{position:relative;height:500px;overflow:hidden;background:#ddd}
+  .vendu .photo .img{position:absolute;inset:0;background-size:cover;background-position:center;animation:zoom 14s ease-out forwards}
+  .vendu .ruban{position:absolute;top:70px;right:-120px;width:560px;transform:rotate(35deg) scale(2.2);opacity:0;background:var(--rouge);color:#fff;text-align:center;font-size:60px;font-weight:900;letter-spacing:10px;padding:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .vendu.on .ruban{animation:tampon .6s cubic-bezier(.2,1.6,.4,1) .7s forwards}
+  @keyframes tampon{to{opacity:1;transform:rotate(35deg) scale(1)}}
+  .vendu .ville{position:absolute;left:0;right:0;bottom:0;padding:60px 28px 20px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:44px;font-weight:900}
+  .vendu .bas{flex:1;padding:34px 40px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+  .vendu h3{font-size:30px;font-weight:700;color:#555;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .vendu h2{font-size:54px;font-weight:900;line-height:1.08;letter-spacing:-1px}
+  .vendu p{font-size:30px;font-weight:600;color:var(--rouge)}
   /* Carte gestion locative (punaises) */
   .gest{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column}
   .gest .tete{padding:30px 36px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
@@ -360,7 +393,7 @@
   function initGestion(el){
     var div = el.querySelector(".carto"); if (!div) return;
     var map = el._map = L.map(div, {zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false});
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {subdomains:"abcd", maxZoom:16, attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:16, attribution:"© OpenStreetMap"}).addTo(map);
     map.setView([47.62, 7.45], 11);
     Promise.all(GESTION.communes.map(function(c){ return coordCommune(c.nom).then(function(p){ return {c:c, p:p}; }); })).then(function(R){
       var pts = [], k = 0;
@@ -377,13 +410,59 @@
       if (pts.length) map.fitBounds(pts, {padding:[40,40], maxZoom:12});
     });
   }
+  /* ---------- Dates : "du"/"au" en AAAA-MM-JJ (une fois) ou MM-JJ (chaque année) ---------- */
+  function aujourdhui(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+  function enService(x){
+    if (!x || typeof x!=="object") return true;
+    if (x.actif===false) return false;
+    var j = aujourdhui(), du = x.du||"", au = x.au||"";
+    if (du.length===5 || au.length===5){
+      var md = j.slice(5); du = du.slice(-5); au = au.slice(-5);
+      if (du && au && du>au) return md>=du || md<=au;
+      return (!du || md>=du) && (!au || md<=au);
+    }
+    return (!du || j>=du) && (!au || j<=au);
+  }
+  /* ---------- Avis clients : *mots* surlignés ---------- */
+  var iAvis = -1;
+  function carteAvis(){
+    var L = ((CFG && CFG.avis) || []).filter(enService); if (!L.length) return null;
+    iAvis = (iAvis+1) % L.length; var a = L[iAvis];
+    var t = esc(a.texte).replace(/\*([^*]+)\*/g, "<mark>$1</mark>");
+    return '<div class="carte avis"><div class="sur">Ils nous font confiance</div><div class="guil">&ldquo;</div><blockquote>'+t+'</blockquote>'+
+      '<div class="qui"><div class="rond">'+esc((a.nom||"?").charAt(0))+'</div><div><b>'+esc(a.nom)+'</b><span>'+esc(a.role||"")+'</span></div></div></div>';
+  }
+  /* ---------- Chiffres du mois ---------- */
+  function carteChiffres(){
+    var C = CFG && CFG.chiffres; if (!C || !C.items || !C.items.length || !enService(C)) return null;
+    var h = '<div class="carte chif"><div class="sur">'+esc(C.mois||"")+'</div><h2>'+esc(C.titre||"Les chiffres du mois")+'</h2>';
+    C.items.slice(0,4).forEach(function(it,k){
+      h += '<div class="it" style="animation-delay:'+(0.5+k*0.35)+'s"><div class="v">'+esc(it.valeur)+'</div><div class="l">'+esc(it.libelle)+(it.detail?'<small>'+esc(it.detail)+'</small>':'')+'</div></div>';
+    });
+    if (C.source) h += '<div class="src">'+esc(C.source)+'</div>';
+    return h+'</div>';
+  }
+  /* ---------- Vendu / Loué : affiché N jours après la date ---------- */
+  var iVendu = -1;
+  function carteVendu(){
+    var jours = (CFG && CFG.jours_vendu) || 30, now = Date.now();
+    var L = ((CFG && CFG.vendus) || []).filter(function(v){ var d = Date.parse(v.date); return enService(v) && (!d || now-d < jours*864e5); });
+    if (!L.length) return null;
+    iVendu = (iVendu+1) % L.length; var v = L[iVendu], loue = v.rubrique==="location";
+    var photo = "media/vendus/"+v.id+".jpg";
+    return '<div class="carte vendu"><div class="photo"><div class="img" style="background-image:url(\''+esc(photo)+'\'),url(\''+esc(v.photo_origine||"")+'\')"></div>'+
+      '<div class="ruban">'+(loue?'LOUÉ':'VENDU')+'</div><div class="ville">'+esc(v.ville)+'</div></div>'+
+      '<div class="bas"><h3>'+esc(v.titre)+'</h3><h2>'+(loue?'Propriétaire ?<br>On trouve votre locataire.':'Vous aussi, vous vendez ?<br>Estimation offerte.')+'</h2>'+
+      '<p>'+esc(CFG.telephone)+'</p></div></div>';
+  }
   var iCarte = -1;
   function carteSuivante(){
     var L = (CFG && CFG.cartes) || [], html = null, essais = 0;
     while (html===null && essais < L.length){
       iCarte = (iCarte+1) % L.length; essais++;
       var c = L[iCarte];
-      html = c.type==="gestion" ? carteGestion() : c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
+      if (!enService(c)) continue;
+      html = c.type==="avis" ? carteAvis() : c.type==="chiffres" ? carteChiffres() : c.type==="vendu" ? carteVendu() : c.type==="gestion" ? carteGestion() : c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
     }
     if (html===null) return;
     var zone = $("cartes"), anc = zone.querySelector(".carte.on");
@@ -398,12 +477,12 @@
   var iVideo = -1;
   function videoSuivante(){
     if (rechargerApresVideo) { location.reload(); return; }
-    var L = (CFG && CFG.videos) || []; if (!L.length) return;
+    var L = ((CFG && CFG.videos) || []).filter(enService); if (!L.length) return;
     iVideo = (iVideo+1) % L.length;
     var col = $("colvideo"), anc = col.querySelector("video.on");
     var v = document.createElement("video");
     v.muted = true; v.setAttribute("muted",""); v.setAttribute("playsinline",""); v.autoplay = true; v.preload = "auto";
-    v.src = L[iVideo];
+    v.src = typeof L[iVideo]==="string" ? L[iVideo] : L[iVideo].src;
     var lance = false;
     v.addEventListener("playing", function(){ if (lance) return; lance = true; v.classList.add("on"); if (anc){ anc.classList.remove("on"); setTimeout(function(){ anc.remove(); }, 900); } });
     v.addEventListener("ended", videoSuivante);

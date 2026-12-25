@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-25T07:11+00:00",
+ "maj": "2026-12-25T07:22+00:00",
  "vente": [
   {
    "id": "vente-75",
@@ -14,7 +14,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/be897c120eec1e3402fa5b15527cf17d/photo_7f60f03d9e097b4cc28e3f7288f59c38.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=75&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/vente-75.png"
   },
   {
@@ -30,7 +30,7 @@
    "dpe": "D",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/f541112117e145c6d31cbc55a27b34e5/photo_e62a1975f76122a1b68f1ced922e8c20.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=69&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/vente-69.png"
   },
   {
@@ -46,7 +46,7 @@
    "dpe": "B",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/7052fa203d69d357afe7a5b7c4825e34/photo_8bee00545ae18d2fb9c300397420585c.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=68&size=Web",
-   "statut": "",
+   "statut": "Coup de cœur",
    "qr": "media/qr/vente-68.png"
   },
   {
@@ -62,7 +62,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/6e5003ee4f25715ccd71645bc0412612/photo_7f9900d3d3280ede81d1b93169a02e41.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=55&size=Web",
-   "statut": "",
+   "statut": "Prix en baisse",
    "qr": "media/qr/vente-55.png"
   },
   {
@@ -94,7 +94,7 @@
    "dpe": "G",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/f91dae21ed74507158fb437ceed81af5/photo_48ddf2c04be463b1908074900942d80a.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=33&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/vente-33.png"
   },
   {
@@ -126,7 +126,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/017f497c979ce2db31ab1ff8a5c3c212/photo_682438a07e8bfb2d85ded8264d0b205f.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=31&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/vente-31.png"
   },
   {
@@ -174,7 +174,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/7c8a0b730942cad0e7586c561ad08117/photo_c30066dca9746907a35978f97df8814a.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=27&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/vente-27.png"
   },
   {
@@ -190,7 +190,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/32c505b3ebdbe6e0610947741849f6d2/photo_0898c5ad22fe27cb9cd8c64c6a5ff452.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=26&size=Web",
-   "statut": "",
+   "statut": "Sous offre",
    "qr": "media/qr/vente-26.png"
   },
   {
@@ -206,7 +206,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/5afa8bcf113a79aa54f9f2c9bcc4018f/photo_316c9d6b2486e5dc4db5f22db50b983c.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=22&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/vente-22.png"
   },
   {
@@ -270,7 +270,7 @@
    "dpe": "C",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/3cdd950f2dbb7e24ac568e922d6f9b76/photo_4d37dc1aaa5b10f620a02b2be34657ef.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=11&size=Web",
-   "statut": "",
+   "statut": "Coup de cœur",
    "qr": "media/qr/vente-11.png"
   },
   {
@@ -302,7 +302,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/f1f9d9d4b143a4f7c3b5cfbed5389220/photo_085562c1555f8a472815f18cbd910614.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=8&size=Web",
-   "statut": "",
+   "statut": "Prix en baisse",
    "qr": "media/qr/vente-8.png"
   },
   {
@@ -336,7 +336,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/dd36eab622ba00dabee756aa7e33b701/photo_d13061de09a24afa4f04db391600729f.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=65&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/location-65.png"
   },
   {
@@ -352,7 +352,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/f52392a372e49977f22f5a6194053ccd/photo_86e0ceddb7a07855fb5f0538ebe53044.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=63&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/location-63.png"
   },
   {
@@ -368,7 +368,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/fd3958a3ea8aab54eb76f73e7057774e/photo_9947675d5cd25cc6dd477963325539c5.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=57&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/location-57.png"
   },
   {
@@ -400,7 +400,7 @@
    "dpe": "C",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/647ba263e0a42ad6cc6efb8d705573cb/photo_340105f6412bf72ecef34572250a9c9c.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=43&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/location-43.png"
   },
   {
@@ -416,7 +416,7 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/f15ca94142f368fd50021424f3a3d80e/photo_6d967a6d5c24372c86ef4de07dd843b4.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=40&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/location-40.png"
   },
   {
@@ -432,8 +432,9 @@
    "dpe": "",
    "photo": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/5f017757ce7a53a7a601a068c203909c/photo_fd4d5e18fa264e1d6d1715290ccf71ac.jpg",
    "dpe_img": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=19&size=Web",
-   "statut": "",
+   "statut": "Exclusivité",
    "qr": "media/qr/location-19.png"
   }
- ]
+ ],
+ "retires": []
 }
