@@ -178,6 +178,14 @@ function rendre(){
     h += '<div class="bloc"><div class="deux">'+champ("chiffres.items."+i+".valeur","Chiffre")+champ("chiffres.items."+i+".libelle","Libellé")+'</div>'+champ("chiffres.items."+i+".detail","Détail (petit texte)")+'</div>';
   });
   h += champ("chiffres.source","Sources","zone")+'<p class="aide">Une ligne sans chiffre n\'est pas affichée.</p></section>';
+  // Publicités partenaires (images)
+  h += '<section><h2>Publicités partenaires</h2><p class="aide">Une image par partenaire (format conseillé 960 × 830, JPG ou PNG, 5 Mo max). Avec des dates, la pub ne passe que pendant le contrat.</p>';
+  C.cartes.forEach(function(c,i){
+    if (c.type!=="image") return;
+    h += '<div class="bloc'+(c.actif===false?' off':'')+'"><div class="ligne"><span class="nom">'+esc(c.nom||c.image)+'</span><button onclick="retirer(\'cartes\','+i+',\'cette publicité\')">✕</button></div>'+
+      '<img src="'+esc(c.image)+'" style="width:100%;border-radius:8px;margin-top:6px">'+bascule("cartes."+i)+champ("cartes."+i+".nom","Partenaire")+dates("cartes."+i)+'</div>';
+  });
+  h += '<input type="file" id="fimg" accept="image/jpeg,image/png" style="display:none" onchange="envoyerImage(this.files[0])"><p><button class="j" onclick="$(\'fimg\').click()">+ Ajouter une publicité</button></p></section>';
   // Nous recherchons
   h += '<section><h2>Nous recherchons</h2><p class="aide">Les biens que vos clients cherchent (3 par carte). Sans recherche, la carte ne passe pas.</p>';
   C.recherches.forEach(function(r,i){
@@ -247,6 +255,22 @@ function envoyerVideo(f){
     gh(encodeURI(nom), {method:"PUT", body:JSON.stringify({message:"Vidéo ajoutée depuis la page d'admin", content:b})}).then(function(){
       C.videos.unshift({src:nom}); modifie = true; rendre(); return enregistrer();
     }).catch(function(e){ etat("Échec : "+e.message+" (la vidéo existe peut-être déjà)"); });
+  };
+  lr.readAsDataURL(f);
+}
+function envoyerImage(f){
+  if (!f) return;
+  if (f.size > 5*1024*1024){ alert("Image trop lourde (5 Mo max)."); return; }
+  var ext = /png$/i.test(f.type) ? ".png" : ".jpg", nom = "media/pub/"+Date.now()+ext;
+  etat("Envoi de l'image…");
+  var lr = new FileReader();
+  lr.onload = function(){
+    gh(nom, {method:"PUT", body:JSON.stringify({message:"Publicité partenaire ajoutée", content:lr.result.split(",")[1]})}).then(function(){
+      var pos = Math.min(4, C.cartes.length), nomP = f.name.replace(/\.[^.]+$/,"");
+      C.cartes.splice(pos, 0, {type:"image", image:nom, nom:nomP});
+      var mil = Math.floor(C.cartes.length/2)+2; C.cartes.splice(Math.min(mil, C.cartes.length), 0, {type:"image", image:nom, nom:nomP});
+      modifie = true; rendre(); return enregistrer();
+    }).catch(function(e){ etat("Échec : "+e.message); });
   };
   lr.readAsDataURL(f);
 }

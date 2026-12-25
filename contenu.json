@@ -136,6 +136,15 @@
       "type": "reseaux"
     },
     {
+      "type": "message",
+      "fond": "creme",
+      "surtitre": "Commerçants, artisans, entreprises",
+      "titre": "Votre publicité\nsur cet écran ?",
+      "texte": "Visible tous les jours de 8 h à 20 h, en plein cœur de Bartenheim. Tarifs sur demande.",
+      "qr": "media/qr-tel.png",
+      "qr_legende": "Scannez pour nous appeler"
+    },
+    {
       "type": "bien_location"
     },
     {
@@ -161,6 +170,15 @@
     },
     {
       "type": "meteo"
+    },
+    {
+      "type": "message",
+      "fond": "creme",
+      "surtitre": "Commerçants, artisans, entreprises",
+      "titre": "Votre publicité\nsur cet écran ?",
+      "texte": "Visible tous les jours de 8 h à 20 h, en plein cœur de Bartenheim. Tarifs sur demande.",
+      "qr": "media/qr-tel.png",
+      "qr_legende": "Scannez pour nous appeler"
     },
     {
       "type": "bien_vente"
