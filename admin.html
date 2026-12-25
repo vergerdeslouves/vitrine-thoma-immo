@@ -70,13 +70,20 @@ var C = null, SHA = null, BIENS = null, modifie = false;
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
 function jeton(){ return localStorage.getItem("vitrine_cle") || ""; }
-function garderCle(){ var v = $("jeton").value.trim(); if (!v) return; localStorage.setItem("vitrine_cle", v); $("cle").style.display="none"; charger(); }
+function garderCle(){ var v = $("jeton").value.replace(/\s+/g,""); if (!v) return; localStorage.setItem("vitrine_cle", v); $("cle").style.display="none"; charger(); }
 function etat(t){ $("etat").textContent = t; }
 function gh(chemin, opts){
   opts = opts || {}; opts.headers = {"Authorization":"Bearer "+jeton(), "Accept":"application/vnd.github+json"};
   return fetch(API+chemin, opts).then(function(r){
-    if (r.status===401 || r.status===403){ localStorage.removeItem("vitrine_cle"); $("cle").style.display="block"; throw new Error("Clé refusée"); }
-    if (!r.ok) throw new Error("GitHub "+r.status); return r.json();
+    if (r.ok) return r.json();
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      var m = "GitHub "+r.status+(j.message?" : "+j.message:"");
+      if (r.status===401 || (r.status===403 && !/rate limit/i.test(j.message||""))){
+        localStorage.removeItem("vitrine_cle"); $("cle").style.display="block";
+        m = (r.status===401 ? "Clé refusée (inconnue ou expirée)" : "Clé acceptée mais sans droit sur le dépôt vitrine") + " · " + m;
+      }
+      throw new Error(m);
+    });
   });
 }
 function b64(txt){ var o = new TextEncoder().encode(txt), s = ""; for (var i=0;i<o.length;i+=8192) s += String.fromCharCode.apply(null, o.subarray(i,i+8192)); return btoa(s); }
