@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>THOMA IMMO – Vitrine</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
@@ -128,6 +129,20 @@
   .bien .cote .qr{width:170px;height:170px}
   .bien .cote .dpe{width:200px;height:auto}
   .bien .cote div{font-size:18px;font-weight:700;color:#666;text-align:center}
+  /* Carte gestion locative (punaises) */
+  .gest{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column}
+  .gest .tete{padding:30px 36px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+  .gest .sur{font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--rouge)}
+  .gest h2{font-size:50px;font-weight:900;line-height:1.05;letter-spacing:-1px;margin-top:8px}
+  .gest .chiffre{text-align:right;flex:none}
+  .gest .chiffre b{display:block;font-size:96px;font-weight:900;color:var(--rouge);line-height:.9;letter-spacing:-3px}
+  .gest .chiffre span{font-size:22px;font-weight:700;color:#555}
+  .gest .carto{flex:1;position:relative;background:#eef0ec}
+  .gest .carto .leaflet-control-attribution{font-size:11px;background:rgba(255,255,255,.7)}
+  .punaise{width:34px;height:46px;margin-left:-17px;margin-top:-44px;opacity:0;transform:translateY(-60px);animation:pique .6s cubic-bezier(.3,1.6,.5,1) forwards}
+  .punaise svg{width:34px;height:46px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+  @keyframes pique{to{opacity:1;transform:none}}
+  .gest .bas{padding:14px 36px 18px;font-size:22px;font-weight:600;color:#666}
   #veille{position:absolute;inset:0;background:#000;display:none;z-index:10}
 </style>
 </head>
@@ -149,11 +164,12 @@
   </div>
   <div id="veille"></div>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="saints.js"></script>
 <script>
 (function(){
   "use strict";
-  var CFG = null, CFG_TXT = "", METEO = null, BIENS = null, rechargerApresVideo = false, iBien = {vente:-1, location:-1};
+  var CFG = null, CFG_TXT = "", METEO = null, BIENS = null, GESTION = null, rechargerApresVideo = false, iBien = {vente:-1, location:-1};
   var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
   var MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   var $ = function(id){ return document.getElementById(id); };
@@ -319,20 +335,63 @@
       '<div class="cote"><img class="dpe" src="'+esc(b.dpe_img)+'" alt="DPE" onerror="this.style.display=\'none\'"><img class="qr" src="'+esc(b.qr)+'" alt=""><div>Voir l\'annonce</div></div></div></div>';
     return h;
   }
+  /* ---------- Carte des biens en gestion (punaises placées au hasard dans chaque commune) ---------- */
+  var PIN = '<svg viewBox="0 0 34 46"><path d="M17 1C8 1 1 8 1 17c0 12 16 28 16 28s16-16 16-28C33 8 26 1 17 1z" fill="#BA1C1D" stroke="#fff" stroke-width="2"/><path d="M9 19l8-7 8 7v8H9z" fill="#fff"/><rect x="15" y="21" width="4" height="6" fill="#BA1C1D"/></svg>';
+  function coordCommune(nom){
+    var cle = "geo:"+nom, c = null;
+    try { c = JSON.parse(localStorage.getItem(cle)||"null"); } catch(e){}
+    if (c) return Promise.resolve(c);
+    return fetch("https://geo.api.gouv.fr/communes?nom="+encodeURIComponent(nom)+"&codeDepartement=68&fields=centre&boost=population&limit=1")
+      .then(function(r){ return r.json(); }).then(function(j){
+        if (!j[0] || !j[0].centre) return null;
+        var p = [j[0].centre.coordinates[1], j[0].centre.coordinates[0]];
+        try { localStorage.setItem(cle, JSON.stringify(p)); } catch(e){}
+        return p;
+      }).catch(function(){ return null; });
+  }
+  function hasard(n){ var x = Math.sin(n*9301+49297)*233280; return x-Math.floor(x); }
+  function carteGestion(){
+    var G = GESTION; if (!G || !G.communes || !G.communes.length || !window.L) return null;
+    var total = G.communes.reduce(function(a,c){ return a + (c.nb||0); }, 0);
+    return '<div class="carte gest"><div class="tete"><div><div class="sur">Gestion locative</div><h2>Ils nous confient<br>leur logement</h2></div>'+
+      '<div class="chiffre"><b>'+total+'</b><span>logements gérés<br>dans '+G.communes.length+' communes</span></div></div>'+
+      '<div class="carto"></div><div class="bas">Emplacements approximatifs. Et pourquoi pas le vôtre ?</div></div>';
+  }
+  function initGestion(el){
+    var div = el.querySelector(".carto"); if (!div) return;
+    var map = el._map = L.map(div, {zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false});
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {subdomains:"abcd", maxZoom:16, attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+    map.setView([47.62, 7.45], 11);
+    Promise.all(GESTION.communes.map(function(c){ return coordCommune(c.nom).then(function(p){ return {c:c, p:p}; }); })).then(function(R){
+      var pts = [], k = 0;
+      R.forEach(function(r){
+        if (!r.p) return;
+        for (var i=0;i<(r.c.nb||0);i++){
+          k++;
+          var a = hasard(k)*2*Math.PI, d = 0.25+0.75*hasard(k+500);
+          var ll = [r.p[0] + Math.sin(a)*d*0.011, r.p[1] + Math.cos(a)*d*0.016];
+          pts.push(ll);
+          L.marker(ll, {icon: L.divIcon({className:"", html:'<div class="punaise" style="animation-delay:'+(0.6+k*0.03).toFixed(2)+'s">'+PIN+'</div>', iconSize:[0,0]}), interactive:false}).addTo(map);
+        }
+      });
+      if (pts.length) map.fitBounds(pts, {padding:[40,40], maxZoom:12});
+    });
+  }
   var iCarte = -1;
   function carteSuivante(){
     var L = (CFG && CFG.cartes) || [], html = null, essais = 0;
     while (html===null && essais < L.length){
       iCarte = (iCarte+1) % L.length; essais++;
       var c = L[iCarte];
-      html = c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
+      html = c.type==="gestion" ? carteGestion() : c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
     }
     if (html===null) return;
     var zone = $("cartes"), anc = zone.querySelector(".carte.on");
     var tmp = document.createElement("div"); tmp.innerHTML = html; var nv = tmp.firstChild;
     zone.appendChild(nv);
+    if (nv.classList.contains("gest")) { try { initGestion(nv); } catch(e){} }
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ nv.classList.add("on"); }); });
-    if (anc){ anc.classList.remove("on"); anc.classList.add("out"); setTimeout(function(){ anc.remove(); }, 1000); }
+    if (anc){ anc.classList.remove("on"); anc.classList.add("out"); setTimeout(function(){ if (anc._map) { try { anc._map.remove(); } catch(e){} } anc.remove(); }, 1000); }
   }
 
   /* ---------- Vidéos ---------- */
@@ -360,7 +419,9 @@
   }
 
   function chargerBiens(){
-    return fetch("biens.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ BIENS = j; }).catch(function(){});
+    var a = fetch("biens.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ BIENS = j; }).catch(function(){});
+    var b = fetch("gestion.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ GESTION = j; }).catch(function(){});
+    return Promise.all([a,b]);
   }
 
   /* ---------- Contenu (relu toutes les 5 min) ---------- */

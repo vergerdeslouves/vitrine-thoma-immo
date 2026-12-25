@@ -1,0 +1,129 @@
+{
+ "source": "Lockimmo, relevé du 25/12/2026 (logements loués et vacants, hors garages et commerces)",
+ "communes": [
+  {
+   "nom": "Kembs",
+   "nb": 19
+  },
+  {
+   "nom": "Saint-Louis",
+   "nb": 19
+  },
+  {
+   "nom": "Buschwiller",
+   "nb": 11
+  },
+  {
+   "nom": "Sierentz",
+   "nb": 7
+  },
+  {
+   "nom": "Bartenheim",
+   "nb": 6
+  },
+  {
+   "nom": "Huningue",
+   "nb": 5
+  },
+  {
+   "nom": "Village-Neuf",
+   "nb": 4
+  },
+  {
+   "nom": "Rosenau",
+   "nb": 4
+  },
+  {
+   "nom": "Mulhouse",
+   "nb": 4
+  },
+  {
+   "nom": "Leymen",
+   "nb": 3
+  },
+  {
+   "nom": "Hegenheim",
+   "nb": 2
+  },
+  {
+   "nom": "Uffheim",
+   "nb": 2
+  },
+  {
+   "nom": "Roppentzwiller",
+   "nb": 2
+  },
+  {
+   "nom": "Carspach",
+   "nb": 2
+  },
+  {
+   "nom": "Rixheim",
+   "nb": 1
+  },
+  {
+   "nom": "Pulversheim",
+   "nb": 1
+  },
+  {
+   "nom": "Riedisheim",
+   "nb": 1
+  },
+  {
+   "nom": "Schlierbach",
+   "nb": 1
+  },
+  {
+   "nom": "Habsheim",
+   "nb": 1
+  },
+  {
+   "nom": "Knoeringue",
+   "nb": 1
+  },
+  {
+   "nom": "Bruebach",
+   "nb": 1
+  },
+  {
+   "nom": "Hésingue",
+   "nb": 1
+  },
+  {
+   "nom": "Blotzheim",
+   "nb": 1
+  },
+  {
+   "nom": "Neuwiller",
+   "nb": 1
+  },
+  {
+   "nom": "Muespach-le-Haut",
+   "nb": 1
+  },
+  {
+   "nom": "Illtal",
+   "nb": 1
+  },
+  {
+   "nom": "Bollwiller",
+   "nb": 1
+  },
+  {
+   "nom": "Dietwiller",
+   "nb": 1
+  },
+  {
+   "nom": "Altkirch",
+   "nb": 1
+  },
+  {
+   "nom": "Hagenthal-le-Bas",
+   "nb": 1
+  },
+  {
+   "nom": "Wittelsheim",
+   "nb": 1
+  }
+ ]
+}

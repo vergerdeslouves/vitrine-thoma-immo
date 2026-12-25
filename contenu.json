@@ -40,6 +40,9 @@
       "type": "bien_location"
     },
     {
+      "type": "gestion"
+    },
+    {
       "type": "bien_vente"
     },
     {
@@ -62,6 +65,9 @@
     },
     {
       "type": "bien_vente"
+    },
+    {
+      "type": "gestion"
     },
     {
       "type": "message",
