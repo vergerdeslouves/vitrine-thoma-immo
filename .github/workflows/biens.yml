@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "17 5,9,13,17 * * *"   # 4 fois par jour (heure UTC)
   workflow_dispatch:
+  push:
+    paths: ["contenu.json"]   # un bandeau Vendu/Loué ajouté : on copie sa photo tout de suite
 permissions:
   contents: write
 jobs:
@@ -19,5 +21,5 @@ jobs:
         run: |
           git config user.name "vitrine-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add biens.json media/qr
-          git diff --cached --quiet || (git commit -m "Biens mis à jour depuis thoma-immo.fr" && git push)
+          git add biens.json media/qr media/vendus
+          git diff --cached --quiet || (git commit -m "Biens mis à jour depuis thoma-immo.fr" && git pull --rebase && git push)

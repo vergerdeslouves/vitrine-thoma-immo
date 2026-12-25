@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vitrine THOMA IMMO · réglages</title>
+<style>
+  :root{--sombre:#1D1D1D;--creme:#F4F0E6;--jaune:#F9BF45;--rouge:#BA1C1D}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--creme);color:var(--sombre);padding-bottom:110px}
+  header{background:var(--sombre);color:#fff;padding:16px 18px;position:sticky;top:0;z-index:5}
+  header b{color:var(--jaune)}
+  header small{display:block;opacity:.7;margin-top:2px}
+  section{background:#fff;margin:14px 12px;border-radius:14px;padding:14px 14px 6px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  h2{font-size:18px;margin:2px 0 10px;color:var(--rouge)}
+  .aide{font-size:13px;color:#666;margin:-4px 0 10px}
+  .bloc{border:1px solid #e6e0d2;border-radius:10px;padding:10px;margin-bottom:10px}
+  .bloc.off{opacity:.5}
+  .bloc .deux{margin-top:2px}
+  .ligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  label{display:block;font-size:12px;font-weight:600;color:#666;margin:6px 0 2px}
+  input,textarea,select{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid #d8d1c0;border-radius:8px;background:#fff}
+  textarea{min-height:64px}
+  .deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  input[type=date],input[type=time]{min-width:0;-webkit-appearance:none}
+  .nom{font-weight:700;font-size:14px;flex:1;word-break:break-word}
+  button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:8px;padding:8px 11px;background:#eee;color:var(--sombre)}
+  button.p{background:var(--rouge);color:#fff}
+  button.j{background:var(--jaune)}
+  .bas{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px;box-shadow:0 -4px 16px rgba(0,0,0,.1);display:flex;gap:10px;align-items:center;z-index:5}
+  .bas button{flex:none;font-size:17px;padding:13px 20px}
+  #etat{font-size:13px;color:#666;flex:1}
+  .sw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+  .sw input{width:auto}
+  #cle{display:none}
+</style>
+</head>
+<body>
+<header><b>THOMA IMMO</b> · écran de vitrine<small>Les changements passent à l'écran 5 à 10 min après l'enregistrement.</small></header>
+
+<section id="cle">
+  <h2>Connexion</h2>
+  <p class="aide">Collez la clé GitHub de la vitrine (à faire une seule fois sur ce téléphone).</p>
+  <input id="jeton" type="password" autocomplete="off" placeholder="github_pat_…">
+  <p><button class="p" onclick="garderCle()">Valider</button></p>
+</section>
+
+<div id="app"></div>
+
+<div class="bas"><span id="etat">Chargement…</span><button class="p" onclick="enregistrer()">Enregistrer</button></div>
+
+<script>
+var REPO = "vergerdeslouves/vitrine-thoma-immo", API = "https://api.github.com/repos/"+REPO+"/contents/";
+var C = null, SHA = null, BIENS = null, modifie = false;
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
+function jeton(){ return localStorage.getItem("vitrine_cle") || ""; }
+function garderCle(){ var v = $("jeton").value.trim(); if (!v) return; localStorage.setItem("vitrine_cle", v); $("cle").style.display="none"; charger(); }
+function etat(t){ $("etat").textContent = t; }
+function gh(chemin, opts){
+  opts = opts || {}; opts.headers = {"Authorization":"Bearer "+jeton(), "Accept":"application/vnd.github+json"};
+  return fetch(API+chemin, opts).then(function(r){
+    if (r.status===401 || r.status===403){ localStorage.removeItem("vitrine_cle"); $("cle").style.display="block"; throw new Error("Clé refusée"); }
+    if (!r.ok) throw new Error("GitHub "+r.status); return r.json();
+  });
+}
+function b64(txt){ var o = new TextEncoder().encode(txt), s = ""; for (var i=0;i<o.length;i+=8192) s += String.fromCharCode.apply(null, o.subarray(i,i+8192)); return btoa(s); }
+function deb64(b){ var s = atob(b.replace(/\n/g,"")), o = new Uint8Array(s.length); for (var i=0;i<s.length;i++) o[i]=s.charCodeAt(i); return new TextDecoder().decode(o); }
+
+function charger(){
+  if (!jeton()){ $("cle").style.display="block"; etat("Clé à saisir"); return; }
+  etat("Chargement…");
+  Promise.all([
+    gh("contenu.json?ref=main&t="+Date.now()),
+    fetch("biens.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).catch(function(){ return {}; })
+  ]).then(function(r){
+    SHA = r[0].sha; C = JSON.parse(deb64(r[0].content)); BIENS = r[1];
+    C.videos = (C.videos||[]).map(function(v){ return typeof v==="string" ? {src:v} : v; });
+    C.avis = C.avis || []; C.vendus = C.vendus || [];
+    C.chiffres = C.chiffres || {mois:"", titre:"Les chiffres du mois", items:[], source:""};
+    while (C.chiffres.items.length < 3) C.chiffres.items.push({valeur:"", libelle:"", detail:""});
+    rendre(); modifie = false; etat("À jour");
+  }).catch(function(e){ etat(e.message); });
+}
+
+/* ---------- Champs liés à C par un chemin "a.0.b" ---------- */
+function lire(ch){ return ch.split(".").reduce(function(o,k){ return o==null?o:o[k]; }, C); }
+function ecrire(ch, v){ var k = ch.split("."), o = C; for (var i=0;i<k.length-1;i++) o = o[k[i]]; if (v==="" && /\.(du|au)$/.test(ch)) delete o[k[k.length-1]]; else o[k[k.length-1]] = v; modifie = true; etat("Modifié, pensez à enregistrer"); }
+function champ(ch, lib, type){
+  var v = lire(ch); v = v==null ? "" : v;
+  if (type==="zone") return '<div><label>'+lib+'</label><textarea oninput="ecrire(\''+ch+'\',this.value)">'+esc(v)+'</textarea></div>';
+  return '<div><label>'+lib+'</label><input type="'+(type||"text")+'" value="'+esc(v)+'" oninput="ecrire(\''+ch+'\',this.value)"></div>';
+}
+function dates(ch){
+  // MM-JJ = chaque année (champ texte), AAAA-MM-JJ = une seule fois (calendrier)
+  var an = String(lire(ch+".du")||"").length===5 || String(lire(ch+".au")||"").length===5;
+  if (an) return '<div class="deux">'+champ(ch+".du","Du (MM-JJ, chaque année)")+champ(ch+".au","Au (MM-JJ, chaque année)")+'</div>';
+  return '<div class="deux">'+champ(ch+".du","Du (vide = toujours)","date")+champ(ch+".au","Au (vide = toujours)","date")+'</div>';
+}
+function bascule(ch){ var o = lire(ch); return '<label class="sw"><input type="checkbox" '+(o.actif===false?'':'checked')+' onchange="ecrire(\''+ch+'.actif\',this.checked);rendre()"> Affiché</label>'; }
+function deplacer(liste, i, d){ var L = lire(liste), j = i+d; if (j<0||j>=L.length) return; var x = L[i]; L[i]=L[j]; L[j]=x; modifie=true; etat("Modifié, pensez à enregistrer"); rendre(); }
+function retirer(liste, i, quoi){ if (!confirm("Retirer "+quoi+" ?")) return; lire(liste).splice(i,1); modifie=true; etat("Modifié, pensez à enregistrer"); rendre(); }
+
+/* ---------- Rendu ---------- */
+function nomVideo(v){ return v.titre || v.src.replace(/^media\//,"").replace(/^THOMA_IMMO_/,"").replace(/\.mp4$/,"").replace(/_/g," "); }
+function rendre(){
+  var h = "";
+  // Vidéos
+  h += '<section><h2>Vidéos</h2><p class="aide">Ordre de passage, dates d\'affichage, ajout depuis le téléphone (MP4, 50 Mo max).</p>';
+  C.videos.forEach(function(v,i){
+    h += '<div class="bloc'+(v.actif===false?' off':'')+'"><div class="ligne"><span class="nom">'+esc(nomVideo(v))+'</span>'+
+      '<button onclick="deplacer(\'videos\','+i+',-1)">↑</button><button onclick="deplacer(\'videos\','+i+',1)">↓</button><button onclick="retirer(\'videos\','+i+',\'cette vidéo de la boucle\')">✕</button></div>'+
+      bascule("videos."+i)+dates("videos."+i)+'</div>';
+  });
+  h += '<input type="file" id="fvid" accept="video/mp4" style="display:none" onchange="envoyerVideo(this.files[0])"><p><button class="j" onclick="$(\'fvid\').click()">+ Ajouter une vidéo</button></p></section>';
+  // Messages
+  h += '<section><h2>Messages</h2><p class="aide">Cartes de texte. Avec des dates, le message ne passe qu\'à cette période.</p>';
+  C.cartes.forEach(function(c,i){
+    if (c.type!=="message") return;
+    h += '<div class="bloc'+(c.actif===false?' off':'')+'"><div class="ligne"><span class="nom">'+esc(c.titre||"(sans titre)")+'</span><button onclick="retirer(\'cartes\','+i+',\'ce message\')">✕</button></div>'+
+      bascule("cartes."+i)+champ("cartes."+i+".surtitre","Petit titre")+champ("cartes."+i+".titre","Titre","zone")+champ("cartes."+i+".texte","Texte","zone")+
+      '<label>Couleur</label><select onchange="ecrire(\'cartes.'+i+'.fond\',this.value)">'+["sombre","rouge","creme"].map(function(f){ return '<option'+(c.fond===f?' selected':'')+'>'+f+'</option>'; }).join("")+'</select>'+
+      dates("cartes."+i)+'</div>';
+  });
+  h += '<p><button class="j" onclick="ajouterMessage()">+ Nouveau message</button></p></section>';
+  // Chiffres
+  h += '<section><h2>Chiffres du mois</h2>'+champ("chiffres.mois","Mois (ex. Décembre 2026)")+champ("chiffres.titre","Titre");
+  C.chiffres.items.forEach(function(it,i){
+    h += '<div class="bloc"><div class="deux">'+champ("chiffres.items."+i+".valeur","Chiffre")+champ("chiffres.items."+i+".libelle","Libellé")+'</div>'+champ("chiffres.items."+i+".detail","Détail (petit texte)")+'</div>';
+  });
+  h += champ("chiffres.source","Sources","zone")+'<p class="aide">Une ligne sans chiffre n\'est pas affichée.</p></section>';
+  // Vendus
+  h += '<section><h2>Vendu / Loué</h2><p class="aide">Bandeau affiché '+(C.jours_vendu||30)+' jours. Choisissez le bien (ceux encore en ligne, ou retirés du site depuis moins de 45 jours).</p>';
+  C.vendus.forEach(function(v,i){
+    h += '<div class="bloc"><div class="ligne"><span class="nom">'+(v.rubrique==="location"?"LOUÉ":"VENDU")+' · '+esc(v.ville)+' · '+esc(v.titre)+'</span><button onclick="retirer(\'vendus\','+i+',\'ce bandeau\')">✕</button></div>'+champ("vendus."+i+".date","Date","date")+'</div>';
+  });
+  var opts = '<option value="">Choisir un bien…</option>';
+  [["retires","Retirés du site"],["vente","En vente"],["location","En location"]].forEach(function(g){
+    var L = (BIENS && BIENS[g[0]]) || []; if (!L.length) return;
+    opts += '<optgroup label="'+g[1]+'">'+L.map(function(b){ return '<option value="'+esc(b.id)+'">'+esc(b.ville+" · "+b.titre)+'</option>'; }).join("")+'</optgroup>';
+  });
+  h += '<select id="choixVendu">'+opts+'</select><p><button class="j" onclick="ajouterVendu()">+ Ajouter le bandeau</button></p></section>';
+  // Avis
+  h += '<section><h2>Avis clients</h2><p class="aide">Mettez les mots à surligner entre étoiles : *très satisfaite*.</p>';
+  C.avis.forEach(function(a,i){
+    h += '<div class="bloc'+(a.actif===false?' off':'')+'"><div class="ligne"><span class="nom">'+esc(a.nom)+'</span><button onclick="retirer(\'avis\','+i+',\'cet avis\')">✕</button></div>'+
+      bascule("avis."+i)+'<div class="deux">'+champ("avis."+i+".nom","Prénom + initiale")+champ("avis."+i+".role","Propriétaire / Locataire…")+'</div>'+champ("avis."+i+".texte","Avis","zone")+'</div>';
+  });
+  h += '<p><button class="j" onclick="C.avis.push({nom:\'\',role:\'Propriétaire\',texte:\'\'});modifie=true;rendre()">+ Nouvel avis</button></p></section>';
+  // Réglages
+  h += '<section><h2>Réglages</h2><div class="deux">'+champ("horaires.debut","Allumage","time")+champ("horaires.fin","Mise en veille","time")+'</div>'+
+    '<div class="deux">'+champ("telephone","Téléphone affiché")+champ("ville","Ville (météo)")+'</div>'+
+    '<p class="aide">Pour changer de ville, il faut aussi les coordonnées : demandez-le à Claude.</p></section>';
+  $("app").innerHTML = h;
+}
+function ajouterMessage(){
+  var L = C.cartes, pos = Math.min(3, L.length);
+  L.splice(pos, 0, {type:"message", fond:"sombre", surtitre:"", titre:"Nouveau message", texte:""});
+  modifie = true; etat("Modifié, pensez à enregistrer"); rendre();
+}
+function ajouterVendu(){
+  var id = $("choixVendu").value; if (!id) return;
+  var b = null, rub = "vente";
+  ["vente","location","retires"].forEach(function(g){ ((BIENS&&BIENS[g])||[]).forEach(function(x){ if (x.id===id){ b = x; rub = x.rubrique || g; } }); });
+  if (!b) return;
+  if (!C.cartes.some(function(c){ return c.type==="vendu"; })) C.cartes.splice(Math.min(5,C.cartes.length),0,{type:"vendu"});
+  var d = new Date(), j = d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  C.vendus.unshift({id:b.id, rubrique:rub, titre:b.titre, ville:b.ville, photo_origine:b.photo, date:j});
+  modifie = true; etat("Modifié, pensez à enregistrer"); rendre();
+}
+function envoyerVideo(f){
+  if (!f) return;
+  if (f.size > 50*1024*1024){ alert("Vidéo trop lourde (50 Mo max). Envoyez-la à Claude."); return; }
+  var nom = "media/"+f.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9._-]+/g,"_");
+  etat("Envoi de la vidéo…");
+  var lr = new FileReader();
+  lr.onload = function(){
+    var b = lr.result.split(",")[1];
+    gh(encodeURI(nom), {method:"PUT", body:JSON.stringify({message:"Vidéo ajoutée depuis la page d'admin", content:b})}).then(function(){
+      C.videos.unshift({src:nom}); modifie = true; rendre(); return enregistrer();
+    }).catch(function(e){ etat("Échec : "+e.message+" (la vidéo existe peut-être déjà)"); });
+  };
+  lr.readAsDataURL(f);
+}
+function enregistrer(){
+  if (!C) return;
+  var copie = JSON.parse(JSON.stringify(C));
+  copie.chiffres.items = copie.chiffres.items.filter(function(it){ return it.valeur; });
+  copie.avis = copie.avis.filter(function(a){ return a.texte; });
+  etat("Enregistrement…");
+  return gh("contenu.json", {method:"PUT", body:JSON.stringify({message:"Réglages de la vitrine (page d'admin)", content:b64(JSON.stringify(copie,null,2)+"\n"), sha:SHA})})
+    .then(function(r){ SHA = r.content.sha; modifie = false; etat("Enregistré ✓ L'écran se met à jour d'ici 10 min."); })
+    .catch(function(e){ etat("Échec : "+e.message+". Rechargez la page et recommencez."); });
+}
+window.addEventListener("beforeunload", function(e){ if (modifie){ e.preventDefault(); e.returnValue = ""; } });
+charger();
+</script>
+</body>
+</html>
