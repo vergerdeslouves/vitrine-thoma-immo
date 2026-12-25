@@ -94,6 +94,9 @@
       "type": "chiffres"
     },
     {
+      "type": "emprunt"
+    },
+    {
       "type": "bien_location"
     },
     {
@@ -124,6 +127,9 @@
       "type": "bien_vente"
     },
     {
+      "type": "recherche"
+    },
+    {
       "type": "ephemeride"
     },
     {
@@ -137,6 +143,9 @@
     },
     {
       "type": "gestion"
+    },
+    {
+      "type": "recherche"
     },
     {
       "type": "message",
@@ -155,6 +164,9 @@
     },
     {
       "type": "bien_vente"
+    },
+    {
+      "type": "emprunt"
     },
     {
       "type": "google"
@@ -260,5 +272,15 @@
     "instagram": "https://www.instagram.com/thomaimmo/",
     "qr_facebook": "media/qr-facebook.png",
     "qr_instagram": "media/qr-instagram.png"
-  }
+  },
+  "emprunt": {
+    "duree": 25,
+    "mensualites": [
+      800,
+      1000,
+      1300
+    ],
+    "taux": ""
+  },
+  "recherches": []
 }

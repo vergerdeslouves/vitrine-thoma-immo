@@ -162,6 +162,33 @@
   .vendu h3{font-size:30px;font-weight:700;color:#555;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .vendu h2{font-size:54px;font-weight:900;line-height:1.08;letter-spacing:-1px}
   .vendu p{font-size:30px;font-weight:600;color:var(--rouge)}
+  #pied.absent{background:var(--jaune);color:var(--sombre)}
+  #pied.absent .contact{font-size:31px}
+  #pied.absent .contact span{color:var(--rouge)}
+  #pied .point{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--rouge);margin-right:14px;vertical-align:middle;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+  /* Carte nous recherchons */
+  .rech{background:var(--creme);padding:40px 50px;display:flex;flex-direction:column;gap:16px;border:6px solid var(--rouge)}
+  .rech .sur{font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--rouge)}
+  .rech h2{font-size:58px;font-weight:900;line-height:1.03;letter-spacing:-2px}
+  .rech .r{background:#fff;border-radius:20px;padding:16px 26px;box-shadow:0 6px 20px rgba(0,0,0,.06);opacity:0;transform:translateY(24px)}
+  .rech.on .r{animation:monte .8s ease forwards}
+  .rech .r b{display:block;font-size:34px;font-weight:900}
+  .rech .r span{display:block;font-size:24px;font-weight:600;color:#555;margin-top:4px}
+  .rech .r em{font-style:normal;color:var(--rouge);font-weight:800}
+  .rech p{font-size:28px;font-weight:700;margin-top:auto}
+  /* Carte capacité d'emprunt */
+  .empr{background:var(--sombre);color:#fff;padding:44px 52px;display:flex;flex-direction:column;gap:18px}
+  .empr .sur{font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--jaune)}
+  .empr h2{font-size:58px;font-weight:900;line-height:1.05;letter-spacing:-1px}
+  .empr .l{display:flex;align-items:center;background:rgba(255,255,255,.07);border-radius:20px;padding:16px 26px;gap:20px;opacity:0;transform:translateY(24px)}
+  .empr.on .l{animation:monte .8s ease forwards}
+  .empr .m{font-size:30px;font-weight:700;width:230px;white-space:nowrap}
+  .empr .m small{font-size:20px;opacity:.6}
+  .empr .c{font-size:54px;font-weight:900;color:var(--jaune);letter-spacing:-1px;flex:1;white-space:nowrap}
+  .empr .n{font-size:20px;font-weight:700;text-align:right;width:120px;opacity:.85}
+  .empr .n b{display:block;font-size:38px;color:#fff;line-height:1}
+  .empr .note{font-size:19px;opacity:.6;line-height:1.35;margin-top:auto}
   /* Carte avis Google */
   .goo{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);padding:44px 56px;display:flex;flex-direction:column}
   .goo .tete{display:flex;align-items:center;gap:22px}
@@ -482,6 +509,51 @@
       '<div class="bas"><h3>'+esc(v.titre)+'</h3><h2>'+(loue?'Propriétaire ?<br>On trouve votre locataire.':'Vous aussi, vous vendez ?<br>Estimation offerte.')+'</h2>'+
       '<p>'+esc(CFG.telephone)+'</p></div></div>';
   }
+  /* ---------- Nous recherchons (3 par carte) ---------- */
+  var iRech = -1;
+  function carteRecherche(){
+    var L = ((CFG && CFG.recherches) || []).filter(function(r){ return enService(r) && r.titre; }); if (!L.length) return null;
+    var pages = Math.ceil(L.length/3); iRech = (iRech+1) % pages;
+    var h = '<div class="carte rech"><div class="sur">Avis aux propriétaires</div><h2>Nous recherchons<br>pour nos clients</h2>';
+    L.slice(iRech*3, iRech*3+3).forEach(function(r,k){
+      h += '<div class="r" style="animation-delay:'+(0.5+k*0.3)+'s"><b>'+esc(r.titre)+'</b><span>'+esc(r.secteur||"")+(r.budget?' · <em>'+esc(r.budget)+'</em>':'')+'</span>'+(r.detail?'<span>'+esc(r.detail)+'</span>':'')+'</div>';
+    });
+    return h+'<p>Votre bien correspond ? Appelez le '+esc(CFG.telephone)+'</p></div>';
+  }
+  /* ---------- Capacité d'emprunt (taux du mois) ---------- */
+  function carteEmprunt(){
+    var E = (CFG && CFG.emprunt) || {}; if (E.actif===false) return null;
+    var t = parseFloat(String(E.taux || (CFG.chiffres && CFG.chiffres.items && CFG.chiffres.items[0] && CFG.chiffres.items[0].valeur) || "").replace(",", "."));
+    if (!(t>0 && t<15)) return null;
+    var ans = E.duree || 25, n = ans*12, r = t/100/12, M = E.mensualites || [800, 1000, 1300];
+    var h = '<div class="carte empr"><div class="sur">Votre projet d\'achat</div><h2>Combien pouvez-vous<br>emprunter ?</h2>';
+    M.slice(0,3).forEach(function(m,k){
+      var cap = Math.floor(m*(1-Math.pow(1+r,-n))/r/1000)*1000;
+      var nb = ((BIENS && BIENS.vente) || []).filter(function(b){ return b.prix && b.prix <= cap*1.1; }).length;
+      h += '<div class="l" style="animation-delay:'+(0.5+k*0.3)+'s"><div class="m">'+nf(m)+' €<small> / mois</small></div><div class="c">'+nf(cap)+' €</div>'+
+        (nb?'<div class="n"><b>'+nb+'</b>bien'+(nb>1?'s':'')+' chez nous</div>':'<div class="n"></div>')+'</div>';
+    });
+    return h+'<div class="note">Simulation indicative sur '+ans+' ans au taux moyen de '+String(t).replace(".", ",")+' %, hors assurance et sans apport. Biens jusqu\'à 10 % au-dessus du montant (avec apport ou négociation). Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager.</div></div>';
+  }
+  /* ---------- Statut « en rendez-vous » (statut.json, relu chaque minute) ---------- */
+  var STATUT = null;
+  function chargerStatut(){
+    fetch("statut.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ STATUT = j; pied(); }).catch(function(){});
+  }
+  function pied(){
+    if (!CFG) return;
+    var S = STATUT, actif = S && S.absent && (!S.jusqua || Date.now() < Date.parse(S.jusqua));
+    var p = $("pied"), c = $("contact");
+    if (actif){
+      p.classList.add("absent");
+      var msg = S.message || "En rendez-vous";
+      if (S.retour) msg += ', retour vers '+S.retour.replace(":00"," h").replace(":"," h ");
+      c.innerHTML = '<i class="point"></i>'+esc(msg)+'<span>•</span>'+esc(CFG.telephone);
+    } else {
+      p.classList.remove("absent");
+      c.innerHTML = esc(CFG.telephone)+'<span>•</span>'+esc(CFG.site);
+    }
+  }
   /* ---------- Avis Google ---------- */
   var GLOGO = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
   var iGoo = -1;
@@ -510,7 +582,7 @@
       iCarte = (iCarte+1) % L.length; essais++;
       var c = L[iCarte];
       if (!enService(c)) continue;
-      html = c.type==="google" ? carteGoogle() : c.type==="reseaux" ? carteReseaux() : c.type==="avis" ? carteAvis() : c.type==="chiffres" ? carteChiffres() : c.type==="vendu" ? carteVendu() : c.type==="gestion" ? carteGestion() : c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
+      html = c.type==="recherche" ? carteRecherche() : c.type==="emprunt" ? carteEmprunt() : c.type==="google" ? carteGoogle() : c.type==="reseaux" ? carteReseaux() : c.type==="avis" ? carteAvis() : c.type==="chiffres" ? carteChiffres() : c.type==="vendu" ? carteVendu() : c.type==="gestion" ? carteGestion() : c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
     }
     if (html===null) return;
     var zone = $("cartes"), anc = zone.querySelector(".carte.on");
@@ -560,7 +632,7 @@
   }
 
   Promise.all([chargerContenu(true), chargerBiens()]).then(function(){
-    $("contact").innerHTML = esc(CFG.telephone)+'<span>•</span>'+esc(CFG.site);
+    pied(); chargerStatut(); setInterval(chargerStatut, 60*1000); setInterval(pied, 30*1000);
     horloge(); setInterval(horloge, 10000);
     chargerMeteo(); setInterval(chargerMeteo, 30*60*1000);
     carteSuivante(); setInterval(carteSuivante, (CFG.duree_carte_secondes||12)*1000);

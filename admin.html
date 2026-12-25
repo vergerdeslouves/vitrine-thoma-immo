@@ -53,6 +53,13 @@
   <p><button class="p" onclick="garderCle()">Valider</button></p>
 </section>
 
+<section id="absence"><h2>Je suis absent</h2><p class="aide">Bandeau jaune en bas de l'écran, visible en 1 à 2 minutes. Il s'enlève seul à l'heure de retour + 30 min.</p>
+  <div class="ligne"><span class="nom" id="absEtat">…</span></div>
+  <label>Message</label><select id="absMsg"><option>En rendez-vous</option><option>En visite</option><option>Agence fermée aujourd'hui</option><option>En congés</option></select>
+  <label>De retour vers (vide = sans heure)</label><input type="time" id="absRetour">
+  <p class="ligne"><button onclick="presetRetour(30)">+30 min</button><button onclick="presetRetour(60)">+1 h</button><button onclick="presetRetour(120)">+2 h</button></p>
+  <p class="ligne"><button class="p" onclick="absence(true)">Afficher le bandeau</button><button onclick="absence(false)">Je suis de retour</button></p>
+</section>
 <div id="app"></div>
 
 <div class="bas"><span id="etat">Chargement…</span><button class="p" onclick="enregistrer()">Enregistrer</button></div>
@@ -87,8 +94,35 @@ function charger(){
     C.avis = C.avis || []; C.vendus = C.vendus || [];
     C.chiffres = C.chiffres || {mois:"", titre:"Les chiffres du mois", items:[], source:""};
     while (C.chiffres.items.length < 3) C.chiffres.items.push({valeur:"", libelle:"", detail:""});
-    rendre(); modifie = false; etat("À jour");
+    C.recherches = C.recherches || []; C.emprunt = C.emprunt || {duree:25, mensualites:[800,1000,1300], taux:""};
+    rendre(); lireStatut(); modifie = false; etat("À jour");
   }).catch(function(e){ etat(e.message); });
+}
+
+/* ---------- Absence : statut.json, enregistré tout de suite ---------- */
+var STATUT_SHA = null;
+function lireStatut(){
+  return gh("statut.json?ref=main&t="+Date.now()).then(function(r){
+    STATUT_SHA = r.sha; var S = JSON.parse(deb64(r.content));
+    var actif = S.absent && (!S.jusqua || Date.now() < Date.parse(S.jusqua));
+    $("absEtat").textContent = actif ? "Affiché : « "+S.message+(S.retour?", retour vers "+S.retour:"")+" »" : "Pas de bandeau en ce moment";
+  }).catch(function(){ STATUT_SHA = null; $("absEtat").textContent = "Pas de bandeau en ce moment"; });
+}
+function presetRetour(min){ var d = new Date(Date.now()+min*60000); d.setMinutes(Math.round(d.getMinutes()/15)*15); $("absRetour").value = ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+function absence(on){
+  var S = {absent:false};
+  if (on){
+    var msg = $("absMsg").value, ret = $("absRetour").value, fin = new Date();
+    if (ret && !/fermée|congés/i.test(msg)){ var p = ret.split(":"); fin.setHours(+p[0], +p[1]+30, 0, 0); if (fin < new Date()) fin.setDate(fin.getDate()+1); }
+    else { fin.setHours(23,59,0,0); if (!/fermée/i.test(msg) && !ret) fin = new Date(Date.now()+4*3600000); }
+    if (/congés/i.test(msg)) fin = new Date(Date.now()+30*86400000);
+    S = {absent:true, message:msg, retour:/fermée|congés/i.test(msg)?"":ret, jusqua:fin.toISOString()};
+  }
+  etat("Envoi du bandeau…");
+  var corps = {message: on ? "Bandeau absence" : "Retour à l'agence", content:b64(JSON.stringify(S)+"\n")};
+  if (STATUT_SHA) corps.sha = STATUT_SHA;
+  gh("statut.json", {method:"PUT", body:JSON.stringify(corps)}).then(function(r){ STATUT_SHA = r.content.sha; etat(on ? "Bandeau envoyé ✓ (1 à 2 min)" : "Bandeau retiré ✓"); lireStatut(); })
+    .catch(function(e){ etat("Échec : "+e.message); });
 }
 
 /* ---------- Champs liés à C par un chemin "a.0.b" ---------- */
@@ -137,6 +171,16 @@ function rendre(){
     h += '<div class="bloc"><div class="deux">'+champ("chiffres.items."+i+".valeur","Chiffre")+champ("chiffres.items."+i+".libelle","Libellé")+'</div>'+champ("chiffres.items."+i+".detail","Détail (petit texte)")+'</div>';
   });
   h += champ("chiffres.source","Sources","zone")+'<p class="aide">Une ligne sans chiffre n\'est pas affichée.</p></section>';
+  // Nous recherchons
+  h += '<section><h2>Nous recherchons</h2><p class="aide">Les biens que vos clients cherchent (3 par carte). Sans recherche, la carte ne passe pas.</p>';
+  C.recherches.forEach(function(r,i){
+    h += '<div class="bloc'+(r.actif===false?' off':'')+'"><div class="ligne"><span class="nom">'+esc(r.titre||"(vide)")+'</span><button onclick="retirer(\'recherches\','+i+',\'cette recherche\')">✕</button></div>'+
+      bascule("recherches."+i)+champ("recherches."+i+".titre","Bien recherché (ex. Maison 4 chambres)")+'<div class="deux">'+champ("recherches."+i+".secteur","Secteur")+champ("recherches."+i+".budget","Budget")+'</div>'+champ("recherches."+i+".detail","Précision (facultatif)")+'</div>';
+  });
+  h += '<p><button class="j" onclick="C.recherches.push({titre:\'\',secteur:\'\',budget:\'\'});modifie=true;rendre()">+ Nouvelle recherche</button></p></section>';
+  // Capacité d'emprunt
+  h += '<section><h2>Capacité d\'emprunt</h2><p class="aide">Calcul automatique. Taux vide = le premier chiffre du mois.</p><div class="deux">'+champ("emprunt.duree","Durée (ans)","number")+champ("emprunt.taux","Taux % (facultatif)")+'</div>'+
+    '<div class="deux">'+champ("emprunt.mensualites.0","Mensualité 1","number")+champ("emprunt.mensualites.1","Mensualité 2","number")+'</div>'+champ("emprunt.mensualites.2","Mensualité 3","number")+'</section>';
   // Vendus
   h += '<section><h2>Vendu / Loué</h2><p class="aide">Bandeau affiché '+(C.jours_vendu||30)+' jours. Choisissez le bien (ceux encore en ligne, ou retirés du site depuis moins de 45 jours).</p>';
   C.vendus.forEach(function(v,i){
@@ -204,6 +248,8 @@ function enregistrer(){
   var copie = JSON.parse(JSON.stringify(C));
   copie.chiffres.items = copie.chiffres.items.filter(function(it){ return it.valeur; });
   copie.avis = copie.avis.filter(function(a){ return a.texte; });
+  copie.recherches = copie.recherches.filter(function(r){ return r.titre; });
+  copie.emprunt.duree = +copie.emprunt.duree || 25; copie.emprunt.mensualites = copie.emprunt.mensualites.map(Number).filter(Boolean);
   if (copie.google) copie.google.avis = copie.google.avis.filter(function(a){ return a.texte; });
   etat("Enregistrement…");
   return gh("contenu.json", {method:"PUT", body:JSON.stringify({message:"Réglages de la vitrine (page d'admin)", content:b64(JSON.stringify(copie,null,2)+"\n"), sha:SHA})})
