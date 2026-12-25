@@ -162,6 +162,33 @@
   .vendu h3{font-size:30px;font-weight:700;color:#555;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .vendu h2{font-size:54px;font-weight:900;line-height:1.08;letter-spacing:-1px}
   .vendu p{font-size:30px;font-weight:600;color:var(--rouge)}
+  /* Carte avis Google */
+  .goo{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);padding:44px 56px;display:flex;flex-direction:column}
+  .goo .tete{display:flex;align-items:center;gap:22px}
+  .goo .tete svg{width:84px;height:84px;flex:none}
+  .goo .note{font-size:84px;font-weight:900;letter-spacing:-3px;line-height:1}
+  .goo .etoiles{color:#F4B400;font-size:44px;letter-spacing:2px;line-height:1}
+  .goo .nb{font-size:24px;font-weight:700;color:#666;margin-top:4px}
+  .goo blockquote{font-family:'Playfair Display',serif;font-style:italic;font-size:46px;line-height:1.3;margin-top:40px;flex:1}
+  .goo mark{background:linear-gradient(transparent 58%,rgba(249,191,69,.75) 58%) no-repeat;background-size:0 100%;color:inherit;transition:background-size 1.2s ease}
+  .goo.on mark{background-size:100% 100%;transition-delay:.9s}
+  .goo .pied{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+  .goo .qui b{display:block;font-size:34px;font-weight:800}
+  .goo .qui span{color:#F4B400;font-size:30px;letter-spacing:2px}
+  .goo .qr{text-align:center;font-size:20px;font-weight:700;color:#666}
+  .goo .qr img{width:170px;height:170px;display:block;margin:0 auto 6px}
+  /* Carte réseaux sociaux */
+  .res{background:var(--rouge);color:#fff;padding:48px 56px;display:flex;flex-direction:column;gap:22px}
+  .res .sur{font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--jaune)}
+  .res h2{font-size:64px;font-weight:900;line-height:1.03;letter-spacing:-2px}
+  .res p{font-size:30px;font-weight:500;line-height:1.35;opacity:.92}
+  .res .duo{display:flex;gap:30px;margin-top:auto}
+  .res .rs{flex:1;background:#fff;color:var(--sombre);border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transform:translateY(24px)}
+  .res.on .rs{animation:monte .8s ease forwards}
+  .res .rs .ic{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800}
+  .res .rs .ic svg{width:46px;height:46px}
+  .res .rs img{width:210px;height:210px}
+  .res .rs small{font-size:22px;font-weight:700;color:#666}
   /* Carte gestion locative (punaises) */
   .gest{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column}
   .gest .tete{padding:30px 36px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
@@ -455,6 +482,27 @@
       '<div class="bas"><h3>'+esc(v.titre)+'</h3><h2>'+(loue?'Propriétaire ?<br>On trouve votre locataire.':'Vous aussi, vous vendez ?<br>Estimation offerte.')+'</h2>'+
       '<p>'+esc(CFG.telephone)+'</p></div></div>';
   }
+  /* ---------- Avis Google ---------- */
+  var GLOGO = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+  var iGoo = -1;
+  function carteGoogle(){
+    var G = CFG && CFG.google; if (!G || !G.avis || !G.avis.length) return null;
+    var L = G.avis.filter(enService); if (!L.length) return null;
+    iGoo = (iGoo+1) % L.length; var a = L[iGoo];
+    return '<div class="carte goo"><div class="tete">'+GLOGO+'<div class="note">'+esc(G.note)+'</div><div><div class="etoiles">★★★★★</div><div class="nb">'+esc(G.nombre)+' avis sur Google</div></div></div>'+
+      '<blockquote>« '+esc(a.texte).replace(/\*([^*]+)\*/g,"<mark>$1</mark>")+' »</blockquote>'+
+      '<div class="pied"><div class="qui"><b>'+esc(a.nom)+'</b><span>★★★★★</span></div>'+(G.qr?'<div class="qr"><img src="'+esc(G.qr)+'" alt="">Votre avis compte</div>':'')+'</div></div>';
+  }
+  /* ---------- Réseaux sociaux ---------- */
+  var FB = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#1877F2"/><path fill="#fff" d="M26.5 38V25.5h4.2l.6-4.9h-4.8v-3.1c0-1.4.4-2.4 2.4-2.4h2.6v-4.4c-.4-.1-2-.2-3.8-.2-3.7 0-6.3 2.3-6.3 6.5v3.6h-4.2v4.9h4.2V38h5.1z"/></svg>';
+  var IG = '<svg viewBox="0 0 48 48"><defs><linearGradient id="igd" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#igd)"/><rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="24" cy="24" r="6.2" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="31.5" cy="16.5" r="2" fill="#fff"/></svg>';
+  function carteReseaux(){
+    var R = CFG && CFG.reseaux; if (!R) return null;
+    var h = '<div class="carte res"><div class="sur">Restons connectés</div><h2>Suivez-nous<br>sur les réseaux</h2><p>Nouveaux biens en avant-première, visites vidéo et conseils.</p><div class="duo">';
+    if (R.facebook) h += '<div class="rs" style="animation-delay:.5s"><div class="ic">'+FB+'Facebook</div><img src="'+esc(R.qr_facebook)+'" alt=""><small>thomaimmobartenheim</small></div>';
+    if (R.instagram) h += '<div class="rs" style="animation-delay:.8s"><div class="ic">'+IG+'Instagram</div><img src="'+esc(R.qr_instagram)+'" alt=""><small>@thomaimmo</small></div>';
+    return h+'</div></div>';
+  }
   var iCarte = -1;
   function carteSuivante(){
     var L = (CFG && CFG.cartes) || [], html = null, essais = 0;
@@ -462,7 +510,7 @@
       iCarte = (iCarte+1) % L.length; essais++;
       var c = L[iCarte];
       if (!enService(c)) continue;
-      html = c.type==="avis" ? carteAvis() : c.type==="chiffres" ? carteChiffres() : c.type==="vendu" ? carteVendu() : c.type==="gestion" ? carteGestion() : c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
+      html = c.type==="google" ? carteGoogle() : c.type==="reseaux" ? carteReseaux() : c.type==="avis" ? carteAvis() : c.type==="chiffres" ? carteChiffres() : c.type==="vendu" ? carteVendu() : c.type==="gestion" ? carteGestion() : c.type==="bien_vente" ? carteBien("vente") : c.type==="bien_location" ? carteBien("location") : c.type==="message" ? carteMessage(c) : c.type==="ephemeride" ? carteEphemeride() : c.type==="meteo" ? carteMeteo() : null;
     }
     if (html===null) return;
     var zone = $("cartes"), anc = zone.querySelector(".carte.on");

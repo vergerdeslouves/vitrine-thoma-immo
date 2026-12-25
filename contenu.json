@@ -97,6 +97,9 @@
       "type": "bien_location"
     },
     {
+      "type": "google"
+    },
+    {
       "type": "gestion"
     },
     {
@@ -124,6 +127,9 @@
       "type": "ephemeride"
     },
     {
+      "type": "reseaux"
+    },
+    {
       "type": "bien_location"
     },
     {
@@ -149,6 +155,9 @@
     },
     {
       "type": "bien_vente"
+    },
+    {
+      "type": "google"
     },
     {
       "type": "vendu"
@@ -209,5 +218,47 @@
       "role": "Locataire",
       "texte": "Concernant l'appartement, *tout se passe très bien* pour le moment."
     }
-  ]
+  ],
+  "google": {
+    "note": "4,6",
+    "nombre": 69,
+    "lien": "https://maps.app.goo.gl/xi8WAtU4WVQDxVUp9",
+    "qr": "media/qr-google.png",
+    "avis": [
+      {
+        "nom": "Rolf D.",
+        "texte": "Merci beaucoup à l'agence Thoma Immo qui a su *nous accompagner sans faillir* lors de la vente de notre maison à Kembs. […] C'est *une agence locale et sérieuse*, que je recommande à 200%."
+      },
+      {
+        "nom": "Corinne T.",
+        "texte": "Un grand merci à Monsieur Garsot pour son *professionnalisme*, sa *disponibilité*, sa *réactivité* et son implication tout au long de la vente de notre maison."
+      },
+      {
+        "nom": "Alex G.",
+        "texte": "Nouvelle visite après 10 ans, *toujours aussi professionnel et passionné* !! Merci je ne peux que recommander"
+      },
+      {
+        "nom": "Francis",
+        "texte": "Un grand Merci à l'agence Thoma-immo, Et tout particulièrement à Madame Renée Munck pour son *accompagnement exemplaire* […] tout s'est déroulé *dans les meilleures conditions.*"
+      },
+      {
+        "nom": "Patrick D.",
+        "texte": "Nous avons fait appel à Monsieur Garsot pour l'achat d'un appartement. Nous ne pouvons que le remercier pour *son accompagnement tout au long de ce long processus…*"
+      },
+      {
+        "nom": "Verena I.",
+        "texte": "Son *professionnalisme* et sa *détermination* ont vraiment fait la différence."
+      },
+      {
+        "nom": "Eloïse Z.",
+        "texte": "Suite à 2 ventes successives à travers l'agence Thoma Immo […] *un accompagnement sur toutes les démarches à faire*, une disponibilité à toute heures"
+      }
+    ]
+  },
+  "reseaux": {
+    "facebook": "https://www.facebook.com/thomaimmobartenheim",
+    "instagram": "https://www.instagram.com/thomaimmo/",
+    "qr_facebook": "media/qr-facebook.png",
+    "qr_instagram": "media/qr-instagram.png"
+  }
 }

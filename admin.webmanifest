@@ -1,0 +1,16 @@
+{
+  "name": "Vitrine THOMA IMMO",
+  "short_name": "Vitrine",
+  "description": "Réglages de l'écran de vitrine de l'agence",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F0E6",
+  "theme_color": "#1D1D1D",
+  "lang": "fr",
+  "icons": [
+    {"src": "media/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "media/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "media/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

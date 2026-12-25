@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Vitrine THOMA IMMO · réglages</title>
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#1D1D1D">
+<link rel="apple-touch-icon" href="media/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vitrine">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
   :root{--sombre:#1D1D1D;--creme:#F4F0E6;--jaune:#F9BF45;--rouge:#BA1C1D}
   *{box-sizing:border-box}
@@ -148,6 +155,15 @@ function rendre(){
       bascule("avis."+i)+'<div class="deux">'+champ("avis."+i+".nom","Prénom + initiale")+champ("avis."+i+".role","Propriétaire / Locataire…")+'</div>'+champ("avis."+i+".texte","Avis","zone")+'</div>';
   });
   h += '<p><button class="j" onclick="C.avis.push({nom:\'\',role:\'Propriétaire\',texte:\'\'});modifie=true;rendre()">+ Nouvel avis</button></p></section>';
+  // Avis Google
+  if (C.google){
+    h += '<section><h2>Avis Google</h2><p class="aide">Note et nombre d\'avis à reporter de votre fiche Google. Mots surlignés entre étoiles.</p><div class="deux">'+champ("google.note","Note (ex. 4,6)")+champ("google.nombre","Nombre d\'avis")+'</div>';
+    C.google.avis.forEach(function(a,i){
+      h += '<div class="bloc'+(a.actif===false?' off':'')+'"><div class="ligne"><span class="nom">'+esc(a.nom)+'</span><button onclick="retirer(\'google.avis\','+i+',\'cet avis\')">✕</button></div>'+
+        bascule("google.avis."+i)+champ("google.avis."+i+".nom","Prénom + initiale")+champ("google.avis."+i+".texte","Avis","zone")+'</div>';
+    });
+    h += '<p><button class="j" onclick="C.google.avis.push({nom:\'\',texte:\'\'});modifie=true;rendre()">+ Nouvel avis Google</button></p></section>';
+  }
   // Réglages
   h += '<section><h2>Réglages</h2><div class="deux">'+champ("horaires.debut","Allumage","time")+champ("horaires.fin","Mise en veille","time")+'</div>'+
     '<div class="deux">'+champ("telephone","Téléphone affiché")+champ("ville","Ville (météo)")+'</div>'+
@@ -188,12 +204,14 @@ function enregistrer(){
   var copie = JSON.parse(JSON.stringify(C));
   copie.chiffres.items = copie.chiffres.items.filter(function(it){ return it.valeur; });
   copie.avis = copie.avis.filter(function(a){ return a.texte; });
+  if (copie.google) copie.google.avis = copie.google.avis.filter(function(a){ return a.texte; });
   etat("Enregistrement…");
   return gh("contenu.json", {method:"PUT", body:JSON.stringify({message:"Réglages de la vitrine (page d'admin)", content:b64(JSON.stringify(copie,null,2)+"\n"), sha:SHA})})
     .then(function(r){ SHA = r.content.sha; modifie = false; etat("Enregistré ✓ L'écran se met à jour d'ici 10 min."); })
     .catch(function(e){ etat("Échec : "+e.message+". Rechargez la page et recommencez."); });
 }
 window.addEventListener("beforeunload", function(e){ if (modifie){ e.preventDefault(); e.returnValue = ""; } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw-admin.js").catch(function(){});
 charger();
 </script>
 </body>
