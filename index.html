@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>THOMA IMMO – Vitrine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -271,6 +274,11 @@
   var pad = function(n){ return (n<10?"0":"")+n; };
   var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
 
+  /* Rechargement en contournant le cache de la TV */
+  function recharger(){
+    var q = location.search.replace(/[?&]v=\d+/,"").replace(/^&/,"?");
+    location.replace(location.pathname + (q ? q+"&" : "?") + "v=" + Date.now());
+  }
   /* ---------- Mise à l'échelle ---------- */
   /* Calage : contenu.json "ecran": {zoom:100, dx:0, dy:0} ou dans l'adresse ?zoom=95&dx=-20&dy=0 */
   var CALAGE = {zoom:100, dx:0, dy:0};
@@ -347,7 +355,7 @@
       var etaitVeille = $("veille").style.display==="block";
       $("veille").style.display = ouvert ? "none" : "block";
       document.querySelectorAll("#colvideo video").forEach(function(v){ if(!ouvert) v.pause(); });
-      if (ouvert && etaitVeille) location.reload(); // redémarre proprement le matin
+      if (ouvert && etaitVeille) recharger(); // redémarre proprement le matin
     }
   }
 
@@ -600,7 +608,7 @@
   /* ---------- Vidéos ---------- */
   var iVideo = -1;
   function videoSuivante(){
-    if (rechargerApresVideo) { location.reload(); return; }
+    if (rechargerApresVideo) { recharger(); return; }
     var L = ((CFG && CFG.videos) || []).filter(enService); if (!L.length) return;
     iVideo = (iVideo+1) % L.length;
     var col = $("colvideo"), anc = col.querySelector("video.on");
