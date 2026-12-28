@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-28T07:36+00:00",
+ "maj": "2026-12-28T10:48+00:00",
  "vente": [
   {
    "id": "vente-75",
@@ -363,6 +363,24 @@
   }
  ],
  "location": [
+  {
+   "id": "location-83",
+   "url": "https://www.thoma-immo.fr/location/26-carspach/appartement/83-carspach-appartement-3-pieces-de-66-m-en-rez-de-chaussee-avec-terrasse-et-jardin",
+   "titre": "Carspach : appartement 3 pièces de 66 m² en rez-de-chaussée, avec terrasse et jardin",
+   "ville": "Carspach",
+   "type": "Apartment",
+   "prix": 790,
+   "surface": 66.27,
+   "pieces": "3",
+   "chambres": "2",
+   "dpe": "",
+   "photo": "media/biens/location-83.jpg",
+   "dpe_img": "media/biens/location-83-dpe.png",
+   "statut": "Exclusivité",
+   "qr": "media/qr/location-83.png",
+   "photo_origine": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/55656648a72dc75a3e59830ec9722416/photo_2fe1d0b546ac9b50b708ff37ddf516a8.jpg",
+   "dpe_origine": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=83&size=Web"
+  },
   {
    "id": "location-65",
    "url": "https://www.thoma-immo.fr/location/195-pulversheim/appartement/65-appartement-t3-avec-garage-a-pulversheim",
