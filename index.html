@@ -631,7 +631,7 @@
   var LECTEUR = null, debutPage = Date.now(), dernierPas = Date.now(), echecs = 0;
   function liberer(v){ try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e){} }
   function videoSuivante(){
-    if (rechargerApresVideo || Date.now()-debutPage > 4*3600*1000) { if (LECTEUR) liberer(LECTEUR); recharger(); return; }
+    if (rechargerApresVideo) { if (LECTEUR) liberer(LECTEUR); recharger(); return; }
     var L = ((CFG && CFG.videos) || []).filter(enService); if (!L.length) return;
     iVideo = (iVideo+1) % L.length;
     var col = $("colvideo");
