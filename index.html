@@ -222,9 +222,11 @@
   .res .rs .ic svg{width:46px;height:46px}
   .res .rs img{width:210px;height:210px}
   .res .rs small{font-size:22px;font-weight:700;color:#666}
-  /* Mire de calage : cadre rouge et coins, pour vérifier que tout l'écran est visible */
-  body.mire #scene:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border:12px solid #ff0040;z-index:99;pointer-events:none;box-sizing:border-box}
-  body.mire #scene:before{content:"CALAGE : le cadre rouge doit toucher les 4 bords";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#ff0040;color:#fff;font-size:40px;font-weight:900;padding:20px 30px;border-radius:14px}
+  /* Mire de calage : règles graduées tous les 100 px et mesures du navigateur */
+  #mire{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:99;pointer-events:none}
+  #mire .b{position:absolute;background:#ff0040}
+  #mire .g{position:absolute;color:#fff;background:#ff0040;font-size:26px;font-weight:900;padding:2px 6px;line-height:1}
+  #mire .info{position:absolute;left:560px;top:420px;width:800px;background:#ff0040;color:#fff;font-size:34px;font-weight:800;padding:24px 30px;border-radius:14px;line-height:1.35;text-align:center}
   /* Carte gestion locative (punaises) */
   .gest{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column}
   .gest .tete{padding:30px 36px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
@@ -296,10 +298,21 @@
     sc.style.transform = sc.style.webkitTransform = "scale("+s+")";
   }
   window.addEventListener("resize", echelle); echelle(); setTimeout(echelle, 1000); setTimeout(echelle, 5000);
+  function mire(){
+    if ($("mire")) return;
+    var m = document.createElement("div"); m.id = "mire"; var h = "";
+    h += '<div class="b" style="left:0;top:0;width:1920px;height:10px"></div><div class="b" style="left:0;top:1070px;width:1920px;height:10px"></div>';
+    h += '<div class="b" style="left:0;top:0;width:10px;height:1080px"></div><div class="b" style="left:1910px;top:0;width:10px;height:1080px"></div>';
+    for (var x=100; x<1920; x+=100){ h += '<div class="b" style="left:'+(x-2)+'px;top:0;width:4px;height:40px"></div><div class="g" style="left:'+(x+4)+'px;top:44px">'+x+'</div>'; h += '<div class="b" style="left:'+(x-2)+'px;top:1040px;width:4px;height:40px"></div><div class="g" style="left:'+(x+4)+'px;top:1000px">'+x+'</div>'; }
+    for (var y=100; y<1080; y+=100){ h += '<div class="b" style="left:0;top:'+(y-2)+'px;width:40px;height:4px"></div><div class="g" style="left:44px;top:'+(y-14)+'px">'+y+'</div>'; h += '<div class="b" style="left:1880px;top:'+(y-2)+'px;width:40px;height:4px"></div><div class="g" style="left:1790px;top:'+(y-14)+'px">'+y+'</div>'; }
+    var de = document.documentElement;
+    h += '<div class="info">CALAGE · notez les chiffres visibles aux 4 bords<br>client '+de.clientWidth+'×'+de.clientHeight+' · inner '+window.innerWidth+'×'+window.innerHeight+'<br>écran '+screen.width+'×'+screen.height+' · ratio '+(window.devicePixelRatio||1)+'<br>taille '+CALAGE.zoom+' % · décalage '+CALAGE.dx+' / '+CALAGE.dy+'</div>';
+    m.innerHTML = h; $("scene").appendChild(m);
+  }
   function appliquerCalage(){
     if (!CALAGE_URL && CFG && CFG.ecran){ ["zoom","dx","dy"].forEach(function(k){ if (CFG.ecran[k]!==undefined && CFG.ecran[k]!=="") CALAGE[k] = parseFloat(CFG.ecran[k]) || (k==="zoom"?100:0); }); }
     echelle();
-    if (/calage/.test(location.search) || (CFG && CFG.ecran && CFG.ecran.mire)) document.body.classList.add("mire");
+    if (/calage/.test(location.search) || (CFG && CFG.ecran && CFG.ecran.mire)) mire();
   }
 
   /* ---------- Icônes météo (SVG) ---------- */
