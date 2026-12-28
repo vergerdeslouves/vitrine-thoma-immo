@@ -12,6 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>
   html,body,*{cursor:none !important}
+  /* Navigateur sans animations CSS : tout s'affiche directement */
+  .noanim .carte.on *{opacity:1 !important;-webkit-transform:none !important;transform:none !important}
   :root{--sombre:#1D1D1D;--creme:#F4F0E6;--jaune:#F9BF45;--rouge:#BA1C1D;}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
@@ -37,7 +39,7 @@
   #date{font-size:19px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--rouge);text-align:right;margin-top:6px}
 
   #cartes{position:absolute;left:0;top:150px;width:100%;height:830px}
-  .carte{position:absolute;top:30px;right:36px;bottom:30px;left:36px;border-radius:24px;opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease;overflow:hidden}
+  .carte{position:absolute;top:30px;right:36px;bottom:30px;left:36px;width:888px;height:770px;box-sizing:border-box;border-radius:24px;opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease;overflow:hidden}
   .carte.on{opacity:1;transform:none}
   .carte.out{opacity:0;transform:translateY(-40px)}
 
@@ -236,8 +238,8 @@
   .gest .chiffre{text-align:right;flex:none}
   .gest .chiffre b{display:block;font-size:96px;font-weight:900;color:var(--rouge);line-height:.9;letter-spacing:-3px}
   .gest .chiffre span{font-size:22px;font-weight:700;color:#555}
-  .gest .carto{flex:1;position:relative;background:#eef0ec;overflow:hidden}
-  .gest .carto img.fond{position:absolute;left:0;top:0;width:100%;height:100%}
+  .gest .carto{flex:none;height:517px;width:888px;position:relative;background:#eef0ec;overflow:hidden}
+  .gest .carto img.fond{position:absolute;left:0;top:0;width:888px;height:517px;display:block}
   .gest .carto .pin{position:absolute;width:0;height:0}
   .gest .carto .credit{position:absolute;right:6px;bottom:4px;font-size:11px;background:rgba(255,255,255,.7);padding:1px 5px;border-radius:4px}
   .gest .carto .leaflet-control-attribution{font-size:11px;background:rgba(255,255,255,.7)}
@@ -277,6 +279,7 @@
   var pad = function(n){ return (n<10?"0":"")+n; };
   var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
 
+  if (!("animation" in document.documentElement.style)) document.documentElement.className += " noanim";
   /* Rechargement en contournant le cache de la TV */
   function recharger(){
     var q = location.search.replace(/[?&]v=\d+/,"").replace(/^&/,"?");
@@ -605,6 +608,8 @@
   var iCarte = -1;
   function carteSuivante(){
     var L = (CFG && CFG.cartes) || [], html = null, essais = 0;
+    var force = (location.search.match(/[?&]carte=([a-z_]+)/) || [])[1];   // test : ?carte=gestion n'affiche que ce type
+    if (force) L = L.filter(function(c){ return c.type===force; });
     while (html===null && essais < L.length){
       iCarte = (iCarte+1) % L.length; essais++;
       var c = L[iCarte];
