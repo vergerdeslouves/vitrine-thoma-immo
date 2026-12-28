@@ -371,7 +371,7 @@
       var ouvert = m>=minutes(CFG.horaires.debut) && m<minutes(CFG.horaires.fin);
       var etaitVeille = $("veille").style.display==="block";
       $("veille").style.display = ouvert ? "none" : "block";
-      document.querySelectorAll("#colvideo video").forEach(function(v){ if(!ouvert) v.pause(); });
+      if (!ouvert && LECTEUR) { try { LECTEUR.pause(); } catch(e){} }
       if (ouvert && etaitVeille) recharger(); // redémarre proprement le matin
     }
   }
@@ -626,21 +626,37 @@
 
   /* ---------- Vidéos ---------- */
   var iVideo = -1;
+  /* Un seul lecteur vidéo, réutilisé : les TV n'ont qu'un ou deux décodeurs, et un lecteur
+     retiré sans être vidé les garde occupés (écran noir au bout de quelques heures). */
+  var LECTEUR = null, debutPage = Date.now(), dernierPas = Date.now(), echecs = 0;
+  function liberer(v){ try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e){} }
   function videoSuivante(){
-    if (rechargerApresVideo) { recharger(); return; }
+    if (rechargerApresVideo || Date.now()-debutPage > 4*3600*1000) { if (LECTEUR) liberer(LECTEUR); recharger(); return; }
     var L = ((CFG && CFG.videos) || []).filter(enService); if (!L.length) return;
     iVideo = (iVideo+1) % L.length;
-    var col = $("colvideo"), anc = col.querySelector("video.on");
-    var v = document.createElement("video");
-    v.muted = true; v.setAttribute("muted",""); v.setAttribute("playsinline",""); v.autoplay = true; v.preload = "auto";
-    v.src = typeof L[iVideo]==="string" ? L[iVideo] : L[iVideo].src;
-    var lance = false;
-    v.addEventListener("playing", function(){ if (lance) return; lance = true; v.classList.add("on"); if (anc){ anc.classList.remove("on"); setTimeout(function(){ anc.remove(); }, 900); } });
-    v.addEventListener("ended", videoSuivante);
-    v.addEventListener("error", function(){ v.remove(); setTimeout(videoSuivante, 500); });
-    col.appendChild(v);
-    var p = v.play(); if (p && p.catch) p.catch(function(){});
+    var col = $("colvideo");
+    if (!LECTEUR){
+      LECTEUR = document.createElement("video");
+      LECTEUR.muted = true; LECTEUR.setAttribute("muted",""); LECTEUR.setAttribute("playsinline",""); LECTEUR.autoplay = true; LECTEUR.preload = "auto";
+      LECTEUR.addEventListener("playing", function(){ echecs = 0; dernierPas = Date.now(); LECTEUR.classList.add("on"); });
+      LECTEUR.addEventListener("timeupdate", function(){ dernierPas = Date.now(); });
+      LECTEUR.addEventListener("ended", function(){ LECTEUR.classList.remove("on"); setTimeout(videoSuivante, 400); });
+      LECTEUR.addEventListener("error", function(){ if (!LECTEUR.getAttribute("src")) return; echecs++; LECTEUR.classList.remove("on"); setTimeout(videoSuivante, 800); });
+      col.appendChild(LECTEUR);
+    } else {
+      liberer(LECTEUR);
+    }
+    dernierPas = Date.now();
+    LECTEUR.src = typeof L[iVideo]==="string" ? L[iVideo] : L[iVideo].src;
+    try { LECTEUR.load(); } catch(e){}
+    var p = LECTEUR.play(); if (p && p.catch) p.catch(function(){});
   }
+  /* Garde-fou : vidéo figée 25 s → suivante ; 5 échecs de suite → rechargement de la page */
+  setInterval(function(){
+    if (!LECTEUR || $("veille").style.display==="block") { dernierPas = Date.now(); return; }
+    if (echecs >= 5) { liberer(LECTEUR); recharger(); return; }
+    if (Date.now()-dernierPas > 25000) { echecs++; dernierPas = Date.now(); videoSuivante(); }
+  }, 5000);
 
   /* ---------- Fond d'ambiance : la vidéo réduite à 24x42 px puis agrandie (effet flou, très léger) ---------- */
   function ambiance(){
