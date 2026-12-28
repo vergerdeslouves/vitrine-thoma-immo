@@ -87,6 +87,43 @@ def fiche(chemin, rubrique, statut=""):
         "qr": f"media/qr/{rubrique}-{ident}.png",
     }
 
+def telecharger(url, chemin, largeur=None):
+    """Copie une image du site dans le dépôt (certains écrans TV ne chargent pas les images d'un autre site)."""
+    if os.path.exists(chemin):
+        return True
+    try:
+        from PIL import Image
+        import io
+        req = urllib.request.Request(url, headers=dict(UA, Referer=SITE + "/"))
+        with urllib.request.urlopen(req, timeout=30) as r:
+            im = Image.open(io.BytesIO(r.read()))
+        if largeur and im.width > largeur:
+            im = im.resize((largeur, round(im.height * largeur / im.width)))
+        if chemin.endswith(".jpg"):
+            im.convert("RGB").save(chemin, quality=82)
+        else:
+            im.save(chemin)
+        return True
+    except Exception as e:
+        print("image", url, e, file=sys.stderr)
+        return False
+
+def copies_locales(sortie):
+    """Photo et étiquette DPE de chaque bien copiées dans media/biens/ ; les copies des biens partis sont effacées."""
+    dossier = os.path.join(RACINE, "media", "biens")
+    os.makedirs(dossier, exist_ok=True)
+    gardes = set()
+    for b in sortie["vente"] + sortie["location"]:
+        b["photo_origine"], b["dpe_origine"] = b["photo"], b["dpe_img"]
+        for cle, src, nom, larg in (("photo", b["photo_origine"], b["id"] + ".jpg", 1000),
+                                    ("dpe_img", b["dpe_origine"], b["id"] + "-dpe.png", None)):
+            if src and telecharger(src, os.path.join(dossier, nom), larg):
+                b[cle] = "media/biens/" + nom
+                gardes.add(nom)
+    for f in os.listdir(dossier):
+        if f not in gardes:
+            os.remove(os.path.join(dossier, f))
+
 def photos_vendus(sortie):
     """Copie dans media/vendus/ la photo des biens marqués Vendu / Loué (le site peut l'effacer)."""
     try:
@@ -97,8 +134,14 @@ def photos_vendus(sortie):
     os.makedirs(os.path.join(RACINE, "media", "vendus"), exist_ok=True)
     for v in contenu.get("vendus", []):
         p = os.path.join(RACINE, "media", "vendus", v["id"] + ".jpg")
-        src = (tous.get(v["id"]) or {}).get("photo") or v.get("photo_origine", "")
-        if os.path.exists(p) or not src.startswith("http"):
+        if os.path.exists(p):
+            continue
+        b = tous.get(v["id"]) or {}
+        src = b.get("photo_origine") or b.get("photo") or v.get("photo_origine", "")
+        if not src.startswith("http"):
+            if os.path.exists(os.path.join(RACINE, src)):
+                import shutil
+                shutil.copy(os.path.join(RACINE, src), p)
             continue
         try:
             req = urllib.request.Request(src, headers=UA)
@@ -121,6 +164,7 @@ def main():
                 sortie[rub].append(b)
     if not sortie["vente"] and not sortie["location"]:
         sys.exit("Aucun bien lu : biens.json n'est pas modifié.")
+    copies_locales(sortie)
     os.makedirs(os.path.join(RACINE, "media", "qr"), exist_ok=True)
     try:
         import qrcode

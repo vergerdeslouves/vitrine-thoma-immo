@@ -223,6 +223,11 @@ function rendre(){
     });
     h += '<p><button class="j" onclick="C.google.avis.push({nom:\'\',texte:\'\'});modifie=true;rendre()">+ Nouvel avis Google</button></p></section>';
   }
+  // Calage de l'écran
+  C.ecran = C.ecran || {zoom:100, dx:0, dy:0};
+  h += '<section><h2>Calage de l\'écran</h2><p class="aide">Si l\'image déborde ou n\'est pas centrée sur la TV. Cochez la mire, enregistrez : un cadre rouge s\'affiche. Réglez jusqu\'à ce qu\'il touche les 4 bords, puis décochez la mire. Chaque essai met 5 à 10 min à arriver.</p>'+
+    '<label class="sw"><input type="checkbox" '+(C.ecran.mire?'checked':'')+' onchange="ecrire(\'ecran.mire\',this.checked)"> Afficher la mire</label>'+
+    champ("ecran.zoom","Taille (%) : moins de 100 = plus petit","number")+'<div class="deux">'+champ("ecran.dx","Décalage horizontal (px, négatif = à gauche)","number")+champ("ecran.dy","Décalage vertical (px, négatif = vers le haut)","number")+'</div></section>';
   // Réglages
   h += '<section><h2>Réglages</h2><div class="deux">'+champ("horaires.debut","Allumage","time")+champ("horaires.fin","Mise en veille","time")+'</div>'+
     '<div class="deux">'+champ("telephone","Téléphone affiché")+champ("ville","Ville (météo)")+'</div>'+
@@ -279,6 +284,7 @@ function enregistrer(){
   var copie = JSON.parse(JSON.stringify(C));
   copie.chiffres.items = copie.chiffres.items.filter(function(it){ return it.valeur; });
   copie.avis = copie.avis.filter(function(a){ return a.texte; });
+  if (copie.ecran){ copie.ecran.zoom = +copie.ecran.zoom || 100; copie.ecran.dx = +copie.ecran.dx || 0; copie.ecran.dy = +copie.ecran.dy || 0; }
   copie.recherches = copie.recherches.filter(function(r){ return r.titre; });
   copie.emprunt.duree = +copie.emprunt.duree || 25; copie.emprunt.mensualites = copie.emprunt.mensualites.map(Number).filter(Boolean);
   if (copie.google) copie.google.avis = copie.google.avis.filter(function(a){ return a.texte; });

@@ -4,7 +4,7 @@ on:
     - cron: "17 5,9,13,17 * * *"   # 4 fois par jour (heure UTC)
   workflow_dispatch:
   push:
-    paths: ["contenu.json"]   # un bandeau Vendu/Loué ajouté : on copie sa photo tout de suite
+    paths: ["contenu.json", "gestion.json", "scripts/**"]   # un bandeau Vendu/Loué ajouté : on copie sa photo tout de suite
 permissions:
   contents: write
 jobs:
@@ -12,14 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install qrcode pillow
       - run: python scripts/maj_biens.py
+      - name: Carte des logements gérés (si gestion.json a changé ou carte absente)
+        run: |
+          if [ ! -f media/carte-gestion.jpg ] || git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q -e gestion.json -e carte_gestion.py; then python scripts/carte_gestion.py; fi
       - name: Enregistrer si changement
         run: |
           git config user.name "vitrine-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add biens.json media/qr media/vendus
+          git add -A biens.json media; [ -f carte-gestion.json ] && git add carte-gestion.json || true
           git diff --cached --quiet || (git commit -m "Biens mis à jour depuis thoma-immo.fr" && git pull --rebase && git push)

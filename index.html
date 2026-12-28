@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>THOMA IMMO – Vitrine</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
@@ -14,7 +13,7 @@
   html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
   body{font-family:Montserrat,Arial,sans-serif;color:var(--sombre)}
   /* Scène fixe 1920x1080, mise à l'échelle de l'écran */
-  #scene{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:var(--creme);overflow:hidden}
+  #scene{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--creme);overflow:hidden}
 
   /* Colonne vidéo : moitié de l'écran, fond d'ambiance flou tiré de la vidéo */
   #colvideo{position:absolute;left:0;top:0;width:960px;height:1080px;background:var(--sombre);overflow:hidden}
@@ -220,6 +219,9 @@
   .res .rs .ic svg{width:46px;height:46px}
   .res .rs img{width:210px;height:210px}
   .res .rs small{font-size:22px;font-weight:700;color:#666}
+  /* Mire de calage : cadre rouge et coins, pour vérifier que tout l'écran est visible */
+  body.mire #scene:after{content:"";position:absolute;inset:0;border:12px solid #ff0040;z-index:99;pointer-events:none;box-sizing:border-box}
+  body.mire #scene:before{content:"CALAGE : le cadre rouge doit toucher les 4 bords";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#ff0040;color:#fff;font-size:40px;font-weight:900;padding:20px 30px;border-radius:14px}
   /* Carte gestion locative (punaises) */
   .gest{background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column}
   .gest .tete{padding:30px 36px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
@@ -228,7 +230,10 @@
   .gest .chiffre{text-align:right;flex:none}
   .gest .chiffre b{display:block;font-size:96px;font-weight:900;color:var(--rouge);line-height:.9;letter-spacing:-3px}
   .gest .chiffre span{font-size:22px;font-weight:700;color:#555}
-  .gest .carto{flex:1;position:relative;background:#eef0ec}
+  .gest .carto{flex:1;position:relative;background:#eef0ec;overflow:hidden}
+  .gest .carto img.fond{position:absolute;left:0;top:0;width:100%;height:100%}
+  .gest .carto .pin{position:absolute;width:0;height:0}
+  .gest .carto .credit{position:absolute;right:6px;bottom:4px;font-size:11px;background:rgba(255,255,255,.7);padding:1px 5px;border-radius:4px}
   .gest .carto .leaflet-control-attribution{font-size:11px;background:rgba(255,255,255,.7)}
   .punaise{width:34px;height:46px;margin-left:-17px;margin-top:-44px;opacity:0;transform:translateY(-60px);animation:pique .6s cubic-bezier(.3,1.6,.5,1) forwards}
   .punaise svg{width:34px;height:46px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
@@ -255,12 +260,11 @@
   </div>
   <div id="veille"></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="saints.js"></script>
 <script>
 (function(){
   "use strict";
-  var CFG = null, CFG_TXT = "", METEO = null, BIENS = null, GESTION = null, rechargerApresVideo = false, iBien = {vente:-1, location:-1};
+  var CFG = null, CFG_TXT = "", METEO = null, BIENS = null, GESTION = null, CARTE_G = null, rechargerApresVideo = false, iBien = {vente:-1, location:-1};
   var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
   var MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   var $ = function(id){ return document.getElementById(id); };
@@ -268,11 +272,27 @@
   var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
 
   /* ---------- Mise à l'échelle ---------- */
+  /* Calage : contenu.json "ecran": {zoom:100, dx:0, dy:0} ou dans l'adresse ?zoom=95&dx=-20&dy=0 */
+  var CALAGE = {zoom:100, dx:0, dy:0};
+  (location.search.slice(1).split("&")).forEach(function(kv){ var p = kv.split("="); if (p[0] in CALAGE && p[1]!==undefined && p[1]!=="") CALAGE[p[0]] = parseFloat(p[1]) || 0; });
+  var CALAGE_URL = /zoom=|dx=|dy=/.test(location.search);
   function echelle(){
-    var s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
-    $("scene").style.transform = "translate(-50%,-50%) scale("+s+")";
+    var de = document.documentElement;
+    var w = de.clientWidth || window.innerWidth || screen.width, h = de.clientHeight || window.innerHeight || screen.height;
+    var s = Math.min(w/1920, h/1080) * (CALAGE.zoom||100)/100;
+    var sc = $("scene");
+    sc.style.left = Math.round((w - 1920*s)/2 + CALAGE.dx) + "px";
+    sc.style.top = Math.round((h - 1080*s)/2 + CALAGE.dy) + "px";
+    sc.style.transformOrigin = "0 0";
+    sc.style.webkitTransformOrigin = "0 0";
+    sc.style.transform = sc.style.webkitTransform = "scale("+s+")";
   }
-  window.addEventListener("resize", echelle); echelle();
+  window.addEventListener("resize", echelle); echelle(); setTimeout(echelle, 1000); setTimeout(echelle, 5000);
+  function appliquerCalage(){
+    if (!CALAGE_URL && CFG && CFG.ecran){ ["zoom","dx","dy"].forEach(function(k){ if (CFG.ecran[k]!==undefined && CFG.ecran[k]!=="") CALAGE[k] = parseFloat(CFG.ecran[k]) || (k==="zoom"?100:0); }); }
+    echelle();
+    if (/calage/.test(location.search) || (CFG && CFG.ecran && CFG.ecran.mire)) document.body.classList.add("mire");
+  }
 
   /* ---------- Icônes météo (SVG) ---------- */
   var SOLEIL = '<circle cx="50" cy="50" r="18" fill="#F9BF45"/><g stroke="#F9BF45" stroke-width="6" stroke-linecap="round"><line x1="50" y1="12" x2="50" y2="22"/><line x1="50" y1="78" x2="50" y2="88"/><line x1="12" y1="50" x2="22" y2="50"/><line x1="78" y1="50" x2="88" y2="50"/><line x1="23" y1="23" x2="30" y2="30"/><line x1="70" y1="70" x2="77" y2="77"/><line x1="23" y1="77" x2="30" y2="70"/><line x1="70" y1="30" x2="77" y2="23"/></g>';
@@ -442,31 +462,12 @@
   }
   function hasard(n){ var x = Math.sin(n*9301+49297)*233280; return x-Math.floor(x); }
   function carteGestion(){
-    var G = GESTION; if (!G || !G.communes || !G.communes.length || !window.L) return null;
+    var G = GESTION, K = CARTE_G; if (!G || !G.communes || !G.communes.length || !K || !K.punaises) return null;
     var total = G.communes.reduce(function(a,c){ return a + (c.nb||0); }, 0);
+    var pins = K.punaises.map(function(p,k){ return '<div class="pin" style="left:'+p[0]+'%;top:'+p[1]+'%"><div class="punaise" style="animation-delay:'+(0.6+k*0.03).toFixed(2)+'s">'+PIN+'</div></div>'; }).join("");
     return '<div class="carte gest"><div class="tete"><div><div class="sur">Gestion locative</div><h2>Ils nous confient<br>leur logement</h2></div>'+
       '<div class="chiffre"><b>'+total+'</b><span>logements gérés<br>dans '+G.communes.length+' communes</span></div></div>'+
-      '<div class="carto"></div><div class="bas">Emplacements approximatifs. Et pourquoi pas le vôtre ?</div></div>';
-  }
-  function initGestion(el){
-    var div = el.querySelector(".carto"); if (!div) return;
-    var map = el._map = L.map(div, {zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false});
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:16, attribution:"© OpenStreetMap"}).addTo(map);
-    map.setView([47.62, 7.45], 11);
-    Promise.all(GESTION.communes.map(function(c){ return coordCommune(c.nom).then(function(p){ return {c:c, p:p}; }); })).then(function(R){
-      var pts = [], k = 0;
-      R.forEach(function(r){
-        if (!r.p) return;
-        for (var i=0;i<(r.c.nb||0);i++){
-          k++;
-          var a = hasard(k)*2*Math.PI, d = 0.25+0.75*hasard(k+500);
-          var ll = [r.p[0] + Math.sin(a)*d*0.011, r.p[1] + Math.cos(a)*d*0.016];
-          pts.push(ll);
-          L.marker(ll, {icon: L.divIcon({className:"", html:'<div class="punaise" style="animation-delay:'+(0.6+k*0.03).toFixed(2)+'s">'+PIN+'</div>', iconSize:[0,0]}), interactive:false}).addTo(map);
-        }
-      });
-      if (pts.length) map.fitBounds(pts, {padding:[40,40], maxZoom:12});
-    });
+      '<div class="carto"><img class="fond" src="media/carte-gestion.jpg?v='+(K.zoom||0)+K.punaises.length+'" alt="">'+pins+'<div class="credit">© OpenStreetMap</div></div><div class="bas">Emplacements approximatifs. Et pourquoi pas le vôtre ?</div></div>';
   }
   /* ---------- Dates : "du"/"au" en AAAA-MM-JJ (une fois) ou MM-JJ (chaque année) ---------- */
   function aujourdhui(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
@@ -592,9 +593,8 @@
     var zone = $("cartes"), anc = zone.querySelector(".carte.on");
     var tmp = document.createElement("div"); tmp.innerHTML = html; var nv = tmp.firstChild;
     zone.appendChild(nv);
-    if (nv.classList.contains("gest")) { try { initGestion(nv); } catch(e){} }
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ nv.classList.add("on"); }); });
-    if (anc){ anc.classList.remove("on"); anc.classList.add("out"); setTimeout(function(){ if (anc._map) { try { anc._map.remove(); } catch(e){} } anc.remove(); }, 1000); }
+    if (anc){ anc.classList.remove("on"); anc.classList.add("out"); setTimeout(function(){ anc.remove(); }, 1000); }
   }
 
   /* ---------- Vidéos ---------- */
@@ -624,7 +624,8 @@
   function chargerBiens(){
     var a = fetch("biens.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ BIENS = j; }).catch(function(){});
     var b = fetch("gestion.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ GESTION = j; }).catch(function(){});
-    return Promise.all([a,b]);
+    var c = fetch("carte-gestion.json?t="+Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ CARTE_G = j; }).catch(function(){});
+    return Promise.all([a,b,c]);
   }
 
   /* ---------- Contenu (relu toutes les 5 min) ---------- */
@@ -636,7 +637,7 @@
   }
 
   Promise.all([chargerContenu(true), chargerBiens()]).then(function(){
-    pied(); chargerStatut(); setInterval(chargerStatut, 60*1000); setInterval(pied, 30*1000);
+    appliquerCalage(); pied(); chargerStatut(); setInterval(chargerStatut, 60*1000); setInterval(pied, 30*1000);
     horloge(); setInterval(horloge, 10000);
     chargerMeteo(); setInterval(chargerMeteo, 30*60*1000);
     carteSuivante(); setInterval(carteSuivante, (CFG.duree_carte_secondes||12)*1000);
