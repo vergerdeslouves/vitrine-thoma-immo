@@ -10,6 +10,7 @@
   "site": "thoma-immo.fr",
   "duree_carte_secondes": 12,
   "videos": [
+    { "src": "media/THOMA_IMMO_vente_Waldighoffen_2665_vitrine_muet.mp4" },
     {
       "src": "media/THOMA_IMMO_vente_Schlierbach_2624_muet.mp4"
     },
