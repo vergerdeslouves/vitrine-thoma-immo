@@ -21,7 +21,7 @@ jobs:
       - run: python scripts/maj_biens.py
       - name: Carte des logements gérés (si gestion.json a changé ou carte absente)
         run: |
-          if [ ! -f media/carte-gestion.jpg ] || git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q -e gestion.json -e carte_gestion.py; then python scripts/carte_gestion.py; fi
+          if [ ! -f media/carte-gestion.jpg ] || git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q -e gestion.json -e carte_gestion.py; then python scripts/carte_gestion.py || echo "Carte non refaite, ancienne carte gardée"; fi
       - name: Enregistrer si changement
         run: |
           git config user.name "vitrine-bot"

@@ -3,7 +3,7 @@
 et la position des punaises (carte-gestion.json), à partir de gestion.json.
 Tout est calculé une fois ici : la TV n'a plus besoin de Leaflet ni de tuiles en direct.
 Lancé par GitHub Actions quand gestion.json change."""
-import io, json, math, os, sys, urllib.parse, urllib.request
+import time, io, json, math, os, sys, urllib.parse, urllib.request
 from PIL import Image
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,8 +13,14 @@ UA = {"User-Agent": "vitrine-thoma-immo/1.0 (affichage vitrine agence, GitHub Ac
 TUILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"   # © OpenStreetMap, usage ponctuel
 
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
-        return r.read()
+    # 4 essais : les serveurs publics répondent parfois lentement
+    for essai in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except Exception:
+            if essai == 3: raise
+            time.sleep(5 * (essai + 1))
 
 def hasard(n):
     x = math.sin(n * 9301 + 49297) * 233280
