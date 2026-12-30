@@ -100,7 +100,7 @@ def telecharger(url, chemin, largeur=None):
         if largeur and im.width > largeur:
             im = im.resize((largeur, round(im.height * largeur / im.width)))
         if chemin.endswith(".jpg"):
-            im.convert("RGB").save(chemin, quality=82)
+            im.convert("RGB").save(chemin, quality=78)
         else:
             im.save(chemin)
         return True
@@ -115,7 +115,7 @@ def copies_locales(sortie):
     gardes = set()
     for b in sortie["vente"] + sortie["location"]:
         b["photo_origine"], b["dpe_origine"] = b["photo"], b["dpe_img"]
-        for cle, src, nom, larg in (("photo", b["photo_origine"], b["id"] + ".jpg", 1000),
+        for cle, src, nom, larg in (("photo", b["photo_origine"], b["id"] + ".jpg", 900),
                                     ("dpe_img", b["dpe_origine"], b["id"] + "-dpe.png", None)):
             if src and telecharger(src, os.path.join(dossier, nom), larg):
                 b[cle] = "media/biens/" + nom

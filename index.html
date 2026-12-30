@@ -371,7 +371,11 @@
       var ouvert = m>=minutes(CFG.horaires.debut) && m<minutes(CFG.horaires.fin);
       var etaitVeille = $("veille").style.display==="block";
       $("veille").style.display = ouvert ? "none" : "block";
-      if (!ouvert && LECTEUR) { try { LECTEUR.pause(); } catch(e){} }
+      if (!ouvert && !etaitVeille){
+        // la nuit : on vide tout pour rendre la mémoire à la TV (la page repart de zéro le matin)
+        if (LECTEUR) liberer(LECTEUR);
+        $("cartes").innerHTML = "";
+      }
       if (ouvert && etaitVeille) recharger(); // redémarre proprement le matin
     }
   }
@@ -607,6 +611,7 @@
   }
   var iCarte = -1;
   function carteSuivante(){
+    if ($("veille").style.display==="block") return;   // rien ne tourne pendant la veille
     var L = (CFG && CFG.cartes) || [], html = null, essais = 0;
     var force = (location.search.match(/[?&]carte=([a-z_]+)/) || [])[1];   // test : ?carte=gestion n'affiche que ce type
     if (force) L = L.filter(function(c){ return c.type===force; });
@@ -631,6 +636,7 @@
   var LECTEUR = null, debutPage = Date.now(), dernierPas = Date.now(), echecs = 0;
   function liberer(v){ try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e){} }
   function videoSuivante(){
+    if ($("veille").style.display==="block") return;
     if (rechargerApresVideo) { if (LECTEUR) liberer(LECTEUR); recharger(); return; }
     var L = ((CFG && CFG.videos) || []).filter(enService); if (!L.length) return;
     iVideo = (iVideo+1) % L.length;
@@ -661,6 +667,7 @@
   /* ---------- Fond d'ambiance : la vidéo réduite à 24x42 px puis agrandie (effet flou, très léger) ---------- */
   function ambiance(){
     var v = document.querySelector("#colvideo video.on"), cv = $("ambiance");
+    if ($("veille").style.display==="block") return;
     if (v && v.readyState >= 2){ try { cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height); } catch(e){} }
   }
 
@@ -684,7 +691,7 @@
     horloge(); setInterval(horloge, 10000);
     chargerMeteo(); setInterval(chargerMeteo, 30*60*1000);
     carteSuivante(); setInterval(carteSuivante, (CFG.duree_carte_secondes||12)*1000);
-    videoSuivante(); setInterval(ambiance, 250);
+    videoSuivante(); setInterval(ambiance, 1000);
     setInterval(function(){ chargerContenu(false); chargerBiens(); }, 5*60*1000);
   }).catch(function(e){ document.body.style.background="#300"; console.log(e); });
 })();

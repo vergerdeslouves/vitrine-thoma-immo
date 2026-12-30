@@ -65,7 +65,8 @@ def main():
         for ty in range(int(Y0 // T), int((Y0 + H * ECHELLE) // T) + 1):
             t = Image.open(io.BytesIO(get(TUILES.format(z=z + 1, x=tx, y=ty)))).convert("RGB")
             img.paste(t, (int(tx * T - X0), int(ty * T - Y0)))
-    img.save(os.path.join(RACINE, "media", "carte-gestion.jpg"), quality=85)
+    # enregistrée en taille réelle (888×517) : moins de mémoire pour le navigateur de la TV
+    img.resize((W, H), Image.LANCZOS).save(os.path.join(RACINE, "media", "carte-gestion.jpg"), quality=85)
     sortie = {"source": g.get("source", ""), "zoom": z, "largeur": W, "hauteur": H,
               "punaises": [[round((merc(la, lo, z)[0] - x0) / W * 100, 2), round((merc(la, lo, z)[1] - y0) / H * 100, 2)] for la, lo in pts]}
     json.dump(sortie, open(os.path.join(RACINE, "carte-gestion.json"), "w", encoding="utf-8"))
