@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-31T16:38+00:00",
+ "maj": "2026-12-31T16:42+00:00",
  "vente": [
   {
    "id": "vente-81",
@@ -472,24 +472,6 @@
    "dpe_origine": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=43&size=Web"
   },
   {
-   "id": "location-40",
-   "url": "https://www.thoma-immo.fr/location/136-huningue/duplex/40-appartement-duplex-t2-meuble",
-   "titre": "Appartement Duplex T2 meublé",
-   "ville": "Huningue",
-   "type": "Accommodation",
-   "prix": 0,
-   "surface": 49.43,
-   "pieces": "2",
-   "chambres": "1",
-   "dpe": "",
-   "photo": "media/biens/location-40.jpg",
-   "dpe_img": "media/biens/location-40-dpe.png",
-   "statut": "Exclusivité",
-   "qr": "media/qr/location-40.png",
-   "photo_origine": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/f15ca94142f368fd50021424f3a3d80e/photo_6d967a6d5c24372c86ef4de07dd843b4.jpg",
-   "dpe_origine": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=40&size=Web"
-  },
-  {
    "id": "location-19",
    "url": "https://www.thoma-immo.fr/location/26-carspach/maison/19-maison-de-69-m2-avec-2-chambres-et-2-salles-d-eau-a-louer-a-carspach",
    "titre": "Maison de 69 m2 avec 2 chambres et 2 salles d'eau à louer à Carspach",
@@ -528,6 +510,26 @@
    "dpe_origine": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=7&size=Web",
    "rubrique": "vente",
    "depuis": "2026-12-30"
+  },
+  {
+   "id": "location-40",
+   "url": "https://www.thoma-immo.fr/location/136-huningue/duplex/40-appartement-duplex-t2-meuble",
+   "titre": "Appartement Duplex T2 meublé",
+   "ville": "Huningue",
+   "type": "Accommodation",
+   "prix": 0,
+   "surface": 49.43,
+   "pieces": "2",
+   "chambres": "1",
+   "dpe": "",
+   "photo": "media/biens/location-40.jpg",
+   "dpe_img": "media/biens/location-40-dpe.png",
+   "statut": "Exclusivité",
+   "qr": "media/qr/location-40.png",
+   "photo_origine": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/f15ca94142f368fd50021424f3a3d80e/photo_6d967a6d5c24372c86ef4de07dd843b4.jpg",
+   "dpe_origine": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=40&size=Web",
+   "rubrique": "location",
+   "depuis": "2026-12-31"
   }
  ]
 }
