@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-30T12:52+00:00",
+ "maj": "2026-12-31T16:38+00:00",
  "vente": [
   {
    "id": "vente-81",
@@ -477,7 +477,7 @@
    "titre": "Appartement Duplex T2 meublé",
    "ville": "Huningue",
    "type": "Accommodation",
-   "prix": 950,
+   "prix": 0,
    "surface": 49.43,
    "pieces": "2",
    "chambres": "1",
