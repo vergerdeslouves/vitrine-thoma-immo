@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-31T16:42+00:00",
+ "maj": "2026-12-31T20:33+00:00",
  "vente": [
   {
    "id": "vente-81",
@@ -363,6 +363,24 @@
   }
  ],
  "location": [
+  {
+   "id": "location-85",
+   "url": "https://www.thoma-immo.fr/location/22-buschwiller/duplex/85-buschwiller-appartement-3-pieces-de-61-m-avec-combles-amenages-terrasse-et-garage",
+   "titre": "Buschwiller : appartement 3 pièces de 61 m² avec combles aménagés, terrasse et garage",
+   "ville": "Buschwiller",
+   "type": "Accommodation",
+   "prix": 850,
+   "surface": 61.05,
+   "pieces": "3",
+   "chambres": "1",
+   "dpe": "",
+   "photo": "media/biens/location-85.jpg",
+   "dpe_img": "media/biens/location-85-dpe.png",
+   "statut": "Exclusivité",
+   "qr": "media/qr/location-85.png",
+   "photo_origine": "https://thoma-immo.staticlbi.com/1200xauto/images/biens/1/762b4b3c033f78450cf7de39ce494715/photo_a09d977233ff06c81f160498856ae68c.jpg",
+   "dpe_origine": "https://www.thoma-immo.fr/admin/dpe.php?lang=fr&idann=85&size=Web"
+  },
   {
    "id": "location-83",
    "url": "https://www.thoma-immo.fr/location/26-carspach/appartement/83-carspach-appartement-3-pieces-de-66-m-en-rez-de-chaussee-avec-terrasse-et-jardin",
